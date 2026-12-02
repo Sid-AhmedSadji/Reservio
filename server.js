@@ -19,7 +19,7 @@ app.use(express.json());
 app.get('/', (req, res) => {
     res.json({ message: 'Bienvenue sur Réservio API' });
 });
-app.use('/', routes);
+app.use('/API/V1/', routes);
 app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     if (error instanceof BSON.BSONError) {

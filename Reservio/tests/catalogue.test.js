@@ -1,4 +1,4 @@
-﻿const { test } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { MongoClient, ObjectId } = require('mongodb');
 
@@ -7,6 +7,8 @@ process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017';
 
 function freshModules() {
     for (const modulePath of ['../server', '../Modules/db', '../Modules/index',
+        '../Modules/Auth/authMiddleware', '../Modules/Auth/resourceAccess', '../Modules/Auth/authRoutes', '../Modules/Auth/authControlers',
+        '../Modules/Partenaire/partenaireAuth', '../Modules/Partenaire/partenaireControlers', '../Modules/Partenaire/partenaireRoutes',
         '../Modules/Paiement/paiementRoutes', '../Modules/Paiement/paiementControlers',
         '../Modules/Recherche/rechercheRoutes', '../Modules/Recherche/rechercheControlers',
         '../Modules/Reservation/reservationRoutes', '../Modules/Reservation/reservationControlers',
@@ -18,6 +20,8 @@ function freshModules() {
 for (const moduleName of ['catalogue', 'paiement', 'recherche', 'reservation']) {
 test(`${moduleName} : CRUD HTTP, client partagé et fermeture après les requêtes en cours`, async (t) => {
     freshModules();
+    const auth = require('../Modules/Partenaire/partenaireAuth');
+    t.mock.method(auth, 'requirePartner', (req, res, next) => { req.partenaire = { _id: new ObjectId() }; next(); });
     const documents = new Map();
     let connections = 0;
     let closures = 0;
@@ -54,11 +58,14 @@ test(`${moduleName} : CRUD HTTP, client partagé et fermeture après les requêt
     };
     t.mock.method(MongoClient.prototype, 'connect', async function () { connections++; return this; });
     t.mock.method(MongoClient.prototype, 'db', () => ({ collection(name) {
+        if (['partenaires', 'sessionsPartenaires'].includes(name)) return { async createIndex() {} };
         if (name === 'reservations') return { ...collection, async createIndex() { return 'reservation_expiration'; } };
         assert.equal(name, `${moduleName}s`);
         return collection;
     } }));
     t.mock.method(MongoClient.prototype, 'close', async () => { closures++; });
+    const generalAuth = require('../Modules/Auth/authMiddleware');
+    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: new ObjectId(), role: 'admin', actif: true }; next(); });
     const { startServer, stopServer } = require('../server');
     const db = require('../Modules/db');
     try {

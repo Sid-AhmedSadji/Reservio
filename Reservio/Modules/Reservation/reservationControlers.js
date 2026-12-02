@@ -6,9 +6,16 @@ const reservations = () => getDb().collection('reservations');
 
 const { reservationData } = require('./reservationModel');
 const { expirationDates, isExpired } = require('./reservationExpiration');
+const { ownFilter, isOwn } = require('../Auth/authMiddleware');
 
 async function newReservation(req, res) {
-    const reservation = { ...reservationData(req.body), ...expirationDates() };
+    const reservation = { status: 'en_attente', ...reservationData(req.body), ...expirationDates(), partenaireId: req.partenaire._id };
+    if (req.body.usagerId) {
+        if (typeof req.body.usagerId !== 'string' || !ObjectId.isValid(req.body.usagerId)) return res.status(400).json({ message: 'Identifiant usager invalide.' });
+        const usager = await getDb().collection('partenaires').findOne({ _id: new ObjectId(req.body.usagerId), role: 'usager', actif: true });
+        if (!usager) return res.status(400).json({ message: 'Usager actif introuvable.' });
+        reservation.usagerId = usager._id;
+    }
     if (reservation.catalogueId) {
         const reference = await getDb().collection('catalogues').findOne({ _id: reservation.catalogueId });
         if (!reference) return res.status(400).json({ message: 'Référence vers catalogues introuvable.' });
@@ -19,12 +26,12 @@ async function newReservation(req, res) {
 }
 
 async function getReservation(req, res) {
-    res.json((await reservations().find().toArray()).filter(reservation => !isExpired(reservation)));
+    res.json((await reservations().find(ownFilter(req)).toArray()).filter(reservation => !isExpired(reservation)));
 }
 
 async function getReservationById(req, res) {
     const reservation = await reservations().findOne({ _id: new ObjectId(req.params.id) });
-    if (!reservation) return res.status(404).json({ message: 'Reservation introuvable.' });
+    if (!reservation || !isOwn(req, reservation)) return res.status(404).json({ message: 'Reservation introuvable.' });
     if (isExpired(reservation)) return res.status(410).json({ message: 'Cette r?servation a expir? apr?s 15 minutes sans paiement.' });
     res.json(reservation);
 }

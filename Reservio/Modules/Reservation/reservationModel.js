@@ -4,6 +4,9 @@ const champs = ["nom","numeroTelephone","status","description"];
 
 function reservationData(body = {}) {
     const data = {};
+    if (body.status !== undefined && !['en_attente', 'confirmee', 'annulee'].includes(body.status)) {
+        throw Object.assign(new Error('Statut de réservation invalide.'), { status: 400 });
+    }
     for (const champ of champs) {
         if (body[champ] !== undefined) data[champ] = body[champ];
     }

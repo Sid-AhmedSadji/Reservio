@@ -2,6 +2,7 @@ const { ObjectId } = require('mongodb');
 const { getDb } = require('../db');
 const paiementService = require('./paiementService');
 const { isExpired, protectPaidReservation } = require('../Reservation/reservationExpiration');
+const { ownFilter, isOwn } = require('../Auth/authMiddleware');
 
 const paiements = () => getDb().collection('paiements');
 
@@ -10,8 +11,11 @@ const { paiementData, paiementRequest } = require('./paiementModel');
 
 async function newPaiement(req, res) {
     const demande = paiementRequest(req.body);
+    if (req.utilisateur?.role === 'usager' && !demande.data.reservationId) return res.status(400).json({ message: 'Une réservation vous appartenant est obligatoire.' });
     if (demande.data.reservationId) {
         const reference = await getDb().collection('reservations').findOne({ _id: demande.data.reservationId });
+        if (reference && !isOwn(req, reference)) return res.status(404).json({ message: 'Réservation introuvable.' });
+        if (reference?.usagerId) demande.data.usagerId = reference.usagerId;
         if (!reference) return res.status(400).json({ message: 'Référence vers reservations introuvable.' });
         if (isExpired(reference)) return res.status(410).json({ message: 'La r?servation a expir?. Cr?ez une nouvelle r?servation.' });
     }
@@ -30,12 +34,12 @@ async function newPaiement(req, res) {
 }
 
 async function getPaiement(req, res) {
-    res.json(await paiements().find().toArray());
+    res.json(await paiements().find(ownFilter(req)).toArray());
 }
 
 async function getPaiementById(req, res) {
     const paiement = await paiements().findOne({ _id: new ObjectId(req.params.id) });
-    if (!paiement) return res.status(404).json({ message: 'Paiement introuvable.' });
+    if (!paiement || !isOwn(req, paiement)) return res.status(404).json({ message: 'Paiement introuvable.' });
     res.json(paiement);
 }
 

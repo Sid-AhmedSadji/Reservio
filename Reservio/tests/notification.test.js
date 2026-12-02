@@ -17,6 +17,8 @@ test('notifications : envoi simulé, refus, indisponibilité et consultation', a
             findOne: async ({ _id }) => documents.get(String(_id)) || null,
         };
     } }));
+    const generalAuth = require('../Modules/Auth/authMiddleware');
+    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: new ObjectId(), role: 'admin', actif: true }; next(); });
     const { app } = require('../server');
     const server = app.listen(0);
     await new Promise((resolve) => server.once('listening', resolve));

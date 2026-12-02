@@ -1,8 +1,10 @@
-# Réservio Front
+# Réservio — Front et authentification
 
-Interface React modulaire en français pour l’API du dossier voisin `Reservio`. Node.js 22.14 ou supérieur recommandé, comme le backend.
+Interface React modulaire en français pour l’API du dossier voisin `Reservio`. Node.js 22.14 ou supérieur recommandé.
 
-## Démarrage
+## Démarrage local
+
+Dans un terminal :
 
 ```powershell
 cd Reservio-front
@@ -10,72 +12,90 @@ npm install
 npm run dev
 ```
 
-Ouvrir l’adresse affichée par Vite (habituellement http://127.0.0.1:5173).
+Ouvrir l’adresse affichée par Vite, habituellement http://127.0.0.1:5173. Le mode **Démonstration** permet d’essayer les trois rôles sans MongoDB. Les profils proposés sur cette page sont uniquement des simulations locales ; ils n’accordent aucun droit sur l’API réelle.
 
-Le front démarre en **Démonstration**, avec des exemples conservés dans le localStorage du navigateur. Les données de démonstration sont indépendantes de MongoDB. Pour les réinitialiser, supprimer la clé `reservio-demo-v1` dans le stockage du navigateur.
-
-Pour utiliser les vraies données, démarrer MongoDB et le backend dans un second terminal, puis sélectionner **API locale** en haut de l’interface :
+Pour utiliser les vrais comptes, configurer `Reservio/.env` à partir de son `.env.example`, démarrer MongoDB puis, dans un autre terminal :
 
 ```powershell
 cd Reservio
+npm install
 npm start
 ```
 
-Le proxy Vite transmet `/API` à `http://127.0.0.1:3000`. Copier `.env.example` vers `.env` pour modifier la cible, puis redémarrer Vite. Les erreurs API sont affichées ; aucun basculement automatique vers des données fictives n’est effectué.
+Sélectionner **API locale** en haut de l’interface. Le choix du mode est conservé dans le navigateur. Le proxy Vite transmet `/API` à `http://127.0.0.1:3000`. Pour changer cette adresse, copier le `.env.example` du front vers `.env`, modifier `API_TARGET`, puis redémarrer Vite.
 
-## Organisation
+## Première installation : créer l’administrateur dans le navigateur
 
-```text
-src/
-  Modules/
-    Catalogue/index.js
-    Reservation/index.js
-    Recherche/index.js
-    Paiement/index.js
-    Notification/index.js
-    Dashboard.jsx
-    ResourcePage.jsx
-    index.js
-  shared/
-    api.js
-    components.jsx
-    demo.js
-    format.js
-  App.jsx
-  main.jsx
-  styles.css
-```
+1. Définir `ADMIN_SETUP_TOKEN` dans `Reservio/.env` avec un code secret aléatoire d’au moins 32 caractères. Ne pas utiliser un mot de passe utilisateur ni publier ce code.
+2. Démarrer ou redémarrer le backend.
+3. Sur la page de connexion commune, en mode **API locale**, cliquer sur **Première installation : créer l’administrateur**.
+4. Saisir le nom, l’e-mail, un mot de passe d’au moins 12 caractères et le code d’installation.
 
-Chaque module déclare ses champs, validations, colonnes et droits d’édition. `ResourcePage` mutualise listes, recherche, filtrage, fiches, formulaires et confirmations de suppression. `shared/api.js` isole les échanges HTTP et le stockage de démonstration.
+Le compte est créé et redirigé vers **Administration**. L’installation est ensuite fermée. Un index unique empêche deux créations simultanées du premier administrateur. Le code peut être retiré du serveur après l’installation.
 
-## Fonctionnalités
+Il n’y a plus de script de création des partenaires. Depuis **Administration → Créer un compte**, choisir **Partenaire**, **Usager** ou **Administrateur**. Les comptes partenaires et usagers peuvent être désactivés et réactivés depuis ce tableau ; la désactivation révoque leurs sessions. Les administrateurs sont protégés contre la désactivation dans cette interface.
 
-- Tableau de bord calculé à partir des données, réservations récentes et accès rapides.
-- Catalogue : création, modification, suppression, recherche et réservation depuis une offre.
-- Réservations : client, téléphone, offre associée, notes et statut.
-- Recherches : critères enregistrés et ouverture du catalogue avec le mot-clé.
-- Paiements : montants saisis en euros et envoyés en centimes, résultats acceptés/refusés/indisponibles, modification des métadonnées et suppression.
-- Notifications : création et consultation, destinataire, message et réservation facultative.
-- Navigation par URL, adaptation mobile, fenêtres modales natives, états de chargement, listes vides et erreurs.
+## Connexion commune et permissions
 
-Le backend actuel simule les paiements et e-mails : aucun débit ni envoi réel. Il ne propose pas d’authentification ni de date de réservation ; le front n’invente pas ces fonctionnalités. Le tableau de bord présente des totaux globaux, sans statistiques temporelles artificielles. Les suppressions ne sont pas en cascade.
+La même page e-mail/mot de passe accueille tous les comptes. Le rôle vient du serveur, jamais d’un choix dans le formulaire réel.
 
-## Vérification et production
+| Rôle | Redirection après connexion | Accès |
+| --- | --- | --- |
+| Administrateur | Administration | Gestion des comptes et des modules métier ; pas de création ni de changement de statut des réservations |
+| Partenaire | Réservations | Création des réservations, changement de statut et gestion des modules métier ; pas de gestion des comptes |
+| Usager | Mon espace | Catalogue en lecture, ses propres réservations et ses propres paiements simulés |
+
+L’inscription publique crée **uniquement un usager**. Un rôle `admin` ou `partenaire` envoyé à cette route est refusé. Les accès sont vérifiés dans l’API, y compris pour les appels directs hors du front. Les pages et boutons sont aussi adaptés au rôle.
+
+Lors de la création d’une réservation, le partenaire peut sélectionner un **compte usager associé**. L’usager pourra la consulter et la payer. Les réservations anciennes ou créées sans compte associé restent accessibles aux partenaires et administrateurs, sans être attribuées automatiquement à une personne sur la base de son nom. L’association est fixée à la création.
+
+Les comptes partenaires existants et leurs mots de passe restent compatibles. Pour éviter une migration destructive, la collection historique `partenaires` contient désormais les trois rôles et `sessionsPartenaires` conserve les sessions communes. Les anciennes routes `/partenaire/connexion`, `/partenaire/session` et `/partenaire/deconnexion` restent disponibles pour les clients partenaires existants ; le nouveau front utilise `/auth`.
+
+## API d’authentification
+
+Toutes les routes sont sous `/API/V1`.
+
+| Route | Usage |
+| --- | --- |
+| `GET /auth/installation` | État de la première installation |
+| `POST /auth/installation` | Premier admin : `nom`, `email`, `motDePasse`, `codeInstallation` |
+| `POST /auth/inscription` | Inscription usager : `nom`, `email`, `motDePasse` |
+| `POST /auth/connexion` | Connexion commune : `email`, `motDePasse` |
+| `GET /auth/session` | Compte connecté |
+| `POST /auth/deconnexion` | Révocation de la session |
+| `GET /auth/comptes` | Liste des comptes, administrateur uniquement |
+| `POST /auth/comptes` | Création d’un compte par l’administrateur |
+| `PATCH /auth/comptes/:id` | Activation/désactivation : `{ "actif": false }` |
+| `GET /auth/usagers` | Usagers actifs à associer aux réservations, partenaire/admin uniquement |
+
+Les routes protégées utilisent `Authorization: Bearer <token>`. Les sessions durent 8 heures ; seul le condensat du jeton est conservé dans MongoDB. Les mots de passe utilisent scrypt et un sel individuel. Le front conserve le jeton dans le `sessionStorage` de l’onglet. Une erreur 403 de permission ne déconnecte pas un compte valide ; une erreur 401 demande une reconnexion.
+
+Les tentatives de connexion, inscription et installation sont limitées ensemble à 10 par IP sur 15 minutes et par processus. En production, utiliser HTTPS et un limiteur partagé si plusieurs instances de l’API sont déployées. La récupération de mot de passe et la vérification d’adresse e-mail ne sont pas incluses.
+
+## Organisation du front
+
+`src/Modules` contient `Auth`, `Administration`, `Usager`, `Catalogue`, `Reservation`, `Recherche`, `Paiement` et `Notification`. Les modules métier déclarent leurs champs et colonnes ; `ResourcePage` mutualise listes, filtres, fiches et formulaires. `shared/api.js` isole les échanges HTTP et la démonstration. Les règles de navigation et d’affichage par rôle sont dans `Modules/Auth/permissions.js`.
+
+Les données de démonstration sont indépendantes de MongoDB : clés `reservio-demo-v1` et `reservio-demo-accounts-v1` dans le localStorage. Supprimer ces clés pour réinitialiser les exemples. Les comptes créés en démonstration ne stockent aucun mot de passe et ne sont pas des comptes API.
+
+## Expiration et paiements
+
+Les nouvelles réservations disposent de 15 minutes pour recevoir un paiement accepté lié à leur identifiant. Le serveur fixe `createdAt` et `expiresAt`. Un paiement accepté supprime atomiquement `expiresAt` et conserve sa preuve dans `paiementAccepte`. Une confirmation manuelle du statut, un refus ou une indisponibilité ne prolonge pas le délai.
+
+L’index MongoDB TTL effectue la suppression physique avec un délai possible après l’échéance. Dès 15 minutes, l’API masque la réservation des listes et refuse le paiement. Le front actualise les données toutes les 15 secondes. Les anciennes réservations sans `expiresAt` et les historiques de paiements ne sont pas supprimés automatiquement.
+
+Les paiements et e-mails sont **simulés** : aucun débit ni envoi réel. L’intégration d’un prestataire réel nécessiterait notamment un rapprochement des montants, de l’idempotence et des webhooks. L’application ne gère pas de date de rendez-vous.
+
+## Validation et production
 
 ```powershell
+# Depuis Reservio
+npm test
+
+# Depuis Reservio-front
 npm test
 npm run build
 npm run preview
 ```
 
-Le build est généré dans `dist/`. Le proxy de développement n’est pas inclus dans le build : configurer un reverse proxy `/API` vers le backend, ou définir `VITE_API_BASE` au build avec une API autorisant l’origine du front. `npm run preview` sert uniquement à consulter le build, pas à héberger l’application en production.
-
-## Expiration des r?servations
-
-Les nouvelles r?servations disposent de 15 minutes pour recevoir un paiement accept? li? ? leur identifiant. Le backend fixe `createdAt` et `expiresAt`, non modifiables depuis les formulaires. Un paiement accept? supprime atomiquement `expiresAt` et conserve une preuve dans `paiementAccepte`. Les refus et indisponibilit?s ne prolongent pas le d?lai ; changer manuellement le statut en ? Confirm?e ? ne vaut pas paiement. Supprimer l'historique d'un paiement ne r?active pas l'expiration.
-
-Au d?marrage, le backend cr?e un index MongoDB TTL sur `expiresAt`. MongoDB continue le nettoyage m?me si Node est arr?t?. La suppression physique peut survenir apr?s l'?ch?ance (passage p?riodique du moniteur TTL, g?n?ralement toutes les 60 secondes, davantage sous charge). D?s 15 minutes, l'API masque la r?servation des listes et refuse le paiement avec HTTP 410, m?me avant sa suppression physique. Une r?servation d?j? supprim?e est introuvable.
-
-Les anciennes r?servations sans `expiresAt` sont conserv?es : aucune migration destructive des donn?es existantes. Les nouvelles r?servations de d?monstration suivent la m?me r?gle dans le navigateur ; les exemples pr?charg?s restent conserv?s. Le front actualise les donn?es toutes les 15 secondes. Les paiements et notifications historiques ne sont pas supprim?s en cascade.
-
-La protection atomique est adapt?e au prestataire **simul?** actuel. Pour un prestataire r?el, pr?voir un workflow de paiement avec idempotence, webhooks et rapprochement de l'historique. Une preuve accept?e est conserv?e dans la r?servation m?me si l'?criture suivante dans l'historique ?choue.
+Le build est généré dans `dist/`. Le proxy Vite n’est pas inclus dans le build : configurer un reverse proxy `/API` vers le backend, ou définir `VITE_API_BASE` au build avec une API autorisant l’origine du front. `npm run preview` sert à consulter le build, pas à l’héberger en production.

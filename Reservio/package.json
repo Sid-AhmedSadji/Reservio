@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/catalogue.test.js tests/notification.test.js tests/paiement.test.js tests/models.test.js tests/expiration.test.js",
+    "test": "node --test tests/catalogue.test.js tests/notification.test.js tests/paiement.test.js tests/models.test.js tests/expiration.test.js tests/partenaire.test.js tests/auth.test.js",
     "test:db": "node --test tests/db.test.js"
   },
   "keywords": [],

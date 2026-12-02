@@ -10,6 +10,7 @@ const routes = require('./Modules/index.js');
 const { connectToMongoDB, disconnectFromMongoDB, getDb } = require('./Modules/db');
 
 const { initializeExpiration } = require('./Modules/Reservation/reservationExpiration');
+const { initializePartners } = require('./Modules/Partenaire/partenaireModel');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -40,6 +41,7 @@ function startServer() {
             try {
                 await connectToMongoDB();
                 await initializeExpiration(getDb());
+                await initializePartners(getDb());
                 await new Promise((resolve, reject) => {
                     server = app.listen(PORT);
                     server.once('error', reject);

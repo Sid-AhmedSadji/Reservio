@@ -1,4 +1,4 @@
-﻿const { test } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ObjectId } = require('mongodb');
 const db = require('../Modules/db');
@@ -18,6 +18,8 @@ test('paiement simulé : accepté, refusé, indisponible et données invalides',
             return doc;
         },
     }) }));
+    const generalAuth = require('../Modules/Auth/authMiddleware');
+    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: new ObjectId(), role: 'admin', actif: true }; next(); });
     const { app } = require('../server');
     const server = app.listen(0);
     await new Promise((resolve) => server.once('listening', resolve));

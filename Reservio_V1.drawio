@@ -1,0 +1,79 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="reservio-v1" name="Réservio V1">
+    <mxGraphModel dx="1437" dy="866" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="external" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#493752;verticalAlign=top;spacingTop=14;fontSize=17;" value="&lt;b&gt;Services tiers&lt;/b&gt;" vertex="1">
+          <mxGeometry height="340" width="270" x="840" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="WYtHT6OPiUT8de2OLDj--6" edge="1" parent="1" source="partner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="partner" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontStyle=1;" value="Portail partenaire" vertex="1">
+          <mxGeometry height="65" width="250" x="138" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="WYtHT6OPiUT8de2OLDj--7" edge="1" parent="1" source="mobile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="mobile" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontStyle=1;" value="Application mobile" vertex="1">
+          <mxGeometry height="65" width="250" x="419.75" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="WYtHT6OPiUT8de2OLDj--10" edge="1" parent="1" source="web" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="web" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontStyle=1;" value="Application web" vertex="1">
+          <mxGeometry height="65" width="250" x="702" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="WYtHT6OPiUT8de2OLDj--13" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="storage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;verticalAlign=top;spacingTop=12;fontSize=18;" value="&lt;b&gt;API RÉSERVIO — Monolithe modulaire&lt;/b&gt;" vertex="1">
+          <mxGeometry height="365" width="470" x="310" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;fontSize=12;" value="&lt;font style=&quot;&quot;&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Catalogue&lt;/span&gt;&lt;br&gt;&lt;font size=&quot;1&quot;&gt;&lt;i&gt;60 à 120k d&#39;update&lt;/i&gt;&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="150" x="370" y="378" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;fontSize=12;" value="&lt;font style=&quot;&quot;&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Recherche&lt;/span&gt;&lt;br&gt;&lt;font size=&quot;1&quot;&gt;&lt;i&gt;200 req/s&lt;/i&gt;&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="150" x="563" y="378" as="geometry" />
+        </mxCell>
+        <mxCell id="WYtHT6OPiUT8de2OLDj--5" edge="1" parent="1" source="m1_4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="m1_7" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;fontSize=12;" value="&lt;font style=&quot;&quot;&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Réservations&lt;/span&gt;&lt;br&gt;&lt;font size=&quot;1&quot;&gt;&lt;i&gt;1500 / 15k max&lt;/i&gt;&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="150" x="370" y="434.5" as="geometry" />
+        </mxCell>
+        <mxCell id="WYtHT6OPiUT8de2OLDj--12" edge="1" parent="1" source="m1_5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="payment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;fontSize=12;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Paiements&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="150" x="563" y="562.5" as="geometry" />
+        </mxCell>
+        <mxCell id="WYtHT6OPiUT8de2OLDj--11" edge="1" parent="1" source="m1_6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="notify">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;fontSize=12;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Notifications&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="150" x="563" y="434.5" as="geometry" />
+        </mxCell>
+        <mxCell id="m1_7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;fontSize=12;" value="&lt;font style=&quot;&quot;&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Tâches planifiées&lt;/span&gt;&lt;br&gt;&lt;font size=&quot;1&quot;&gt;&lt;i&gt;Libère taches au bout de 15min&lt;/i&gt;&lt;/font&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="150" x="370" y="562.5" as="geometry" />
+        </mxCell>
+        <mxCell id="notify" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#9673a6;fontColor=#493752;" value="&lt;b&gt;Notifications&lt;/b&gt;&lt;br&gt;E-mail / SMS&lt;div&gt;Brevo, Sweego&lt;/div&gt;" vertex="1">
+          <mxGeometry height="65" width="230" x="860" y="427" as="geometry" />
+        </mxCell>
+        <mxCell id="payment" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#9673a6;fontColor=#493752;" value="&lt;b&gt;Paiement&lt;/b&gt;&lt;br&gt;Prestataire externe&lt;div&gt;Stripe, Paypal, MongoPay&lt;/div&gt;" vertex="1">
+          <mxGeometry height="65" width="230" x="860" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;verticalAlign=top;spacingTop=10;fontSize=16;" value="" vertex="1">
+          <mxGeometry height="120" width="470" x="310" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#bca65d;fontColor=#534720;" value="&lt;b&gt;Base de données&lt;/b&gt;&lt;br&gt;PostgreSQL" vertex="1">
+          <mxGeometry height="50" width="150" x="370" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="cache" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#bca65d;fontColor=#534720;" value="&lt;b&gt;Cache&lt;/b&gt;&lt;br&gt;Redis" vertex="1">
+          <mxGeometry height="50" width="150" x="563" y="830" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

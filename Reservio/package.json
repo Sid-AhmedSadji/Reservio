@@ -4,9 +4,12 @@
   "description": "",
   "main": "server.js",
   "scripts": {
+    "preview:emails": "node scripts/previewEmails.js",
     "start": "node server.js",
     "test": "node --test tests/catalogue.test.js tests/notification.test.js tests/paiement.test.js tests/models.test.js tests/expiration.test.js tests/partenaire.test.js tests/auth.test.js",
     "test:db": "node --test tests/db.test.js",
+    "test:reservation-concurrente": "node --test tests/reservation.concurrent.test.js",
+    "test:email": "node --test tests/email.smtp.test.js",
     "test:integration": "node --test tests/booking.integration.test.js tests/email.integration.test.js"
   },
   "keywords": [],

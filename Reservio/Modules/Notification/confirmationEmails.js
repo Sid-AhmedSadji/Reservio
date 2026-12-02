@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const { randomUUID } = require('node:crypto');
+const { confirmationTemplate } = require('./confirmationTemplate');
 
 const validEmail = value => typeof value === 'string' && value.length <= 254 && /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(value);
 
@@ -51,6 +52,7 @@ async function queueConfirmation(db, reservation) {
             destinataire: validEmail(email) ? email.trim() : '',
             sujet: recipient === 'client' ? 'Confirmation de votre réservation — paiement accepté' : 'Réservation payée sur votre catalogue',
             message: `${recipient === 'client' ? 'Votre paiement a été accepté. Votre créneau est réservé.' : 'Un client a payé sa réservation sur votre catalogue.'}\n\n${details}`,
+            html: confirmationTemplate({ recipient, reservation, catalogue, client, partner }),
             statut: validEmail(email) ? 'en_attente' : 'adresse_manquante',
             createdAt: now, nextAttemptAt: now, attempts: 0,
         };
@@ -73,7 +75,7 @@ async function processEmails(db, transport, from) {
         }, { $set: { statut: 'en_cours', lease, leaseUntil: new Date(now.getTime() + 300000) }, $inc: { attempts: 1 } }, { returnDocument: 'after' });
         if (!job) break;
         try {
-            const info = await transport.sendMail({ from, to: { address: job.destinataire }, subject: job.sujet, text: job.message,
+            const info = await transport.sendMail({ from, to: { address: job.destinataire }, subject: job.sujet, text: job.message, ...(job.html ? { html: job.html } : {}),
                 messageId: `<reservio-${job._id}@${from.match(/@([^>\s]+)/)?.[1] || 'reservio.local'}>` });
             if (!info.accepted?.length) throw new Error('SMTP_REFUSED');
             await notifications.updateOne({ _id: job._id, lease }, { $set: { statut: 'envoye', sentAt: new Date() }, $unset: { lease: '', leaseUntil: '', lastError: '' } });

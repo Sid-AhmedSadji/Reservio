@@ -4,6 +4,19 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const { MongoClient, ObjectId } = require('mongodb');
 const { initializeEmails, processEmails, smtpTransport, validEmail } = require('../Modules/Notification/confirmationEmails');
 const { protectPaidReservation } = require('../Modules/Reservation/reservationExpiration');
+const { confirmationTemplate } = require('../Modules/Notification/confirmationTemplate');
+
+test('modèles HTML : données échappées, dates invalides et variantes destinataires', () => {
+    const data = { reservation: { _id: '<script>danger</script>', nom: '<img src=x onerror=alert(1)>', dateDebut: 'incorrect' }, catalogue: { titre: 'Art & <style>danger</style>' } };
+    const client = confirmationTemplate({ ...data, recipient: 'client' });
+    const partner = confirmationTemplate({ ...data, recipient: 'partenaire' });
+    assert.ok(!client.includes('<script>') && !client.includes('<img') && !client.includes('<style>'));
+    assert.match(client, /&lt;img/);
+    assert.match(client, /Art &amp; &lt;style&gt;/);
+    assert.match(client, /Non renseigné/);
+    assert.match(client, /Votre prochain rendez-vous est réservé/);
+    assert.match(partner, /Une nouvelle réservation payée/);
+});
 
 test('confirmations durables : deux destinataires, concurrence, reprise SMTP et absence de doublons', { timeout: 180000 }, async () => {
     const mongo = await MongoMemoryServer.create();
@@ -38,6 +51,9 @@ test('confirmations durables : deux destinataires, concurrence, reprise SMTP et 
             assert.match(mail.text, /25\.00 EUR/); assert.match(mail.text, /2030-01-01 10:00:00 UTC/);
             assert.match(mail.text, /Aucun débit bancaire réel/);
             assert.equal(mail.cc, undefined);
+            assert.match(mail.html, /RÉCAPITULATIF/);
+            assert.match(mail.html, /Europe\/Paris/);
+            assert.match(mail.html, /Aucun débit bancaire réel/);
         }
         await processEmails(db, transport, 'reservio@example.com');
         assert.equal(sent.length, 2, 'Reprise sans nouvel envoi des confirmations déjà traitées.');

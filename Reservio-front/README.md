@@ -113,6 +113,8 @@ Les paiements restent **simulés** : aucun débit réel. Les confirmations autom
 
 ## E-mails automatiques après paiement
 
+Les nouvelles confirmations comportent un modèle HTML aux couleurs de Réservio, adapté au client ou au partenaire, avec récapitulatif et horaires de Paris (`Europe/Paris`). Une version texte avec horaires UTC reste jointe pour les lecteurs sans HTML. Depuis `Reservio`, `npm run preview:emails` génère deux exemples fictifs dans `previews/emails/`, sans connexion SMTP ni envoi. Redémarrer le backend pour appliquer les modèles aux nouvelles confirmations ; les messages déjà en file gardent leur contenu initial.
+
 Chaque nouveau paiement accepté sur une réservation déclenche deux confirmations séparées : une au client et une au partenaire propriétaire. Aucun e-mail de confirmation n’est créé pour un paiement refusé ou indisponible. Les messages précisent l’offre, la référence de réservation, le créneau en UTC et le montant, ainsi que le caractère simulé du paiement.
 
 L’adresse du client vient de son compte usager ; pour une réservation créée par un partenaire sans compte usager associé, saisir **E-mail du client pour la confirmation** dans le formulaire. L’adresse du partenaire vient de son compte propriétaire, jamais du compte qui effectue le paiement. Une ancienne réservation sans adresse client produit une notification `adresse_manquante` ; aucune adresse n’est inventée.

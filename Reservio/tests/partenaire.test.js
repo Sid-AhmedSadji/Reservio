@@ -16,31 +16,13 @@ test('mots de passe salés et validation des identifiants', async () => {
 });
 
 test('HTTP : authentification partenaire et protection du changement de statut', async t => {
-    const collections = new Map();
-    const docs = name => { if (!collections.has(name)) collections.set(name, []); return collections.get(name); };
-    function matches(doc, filter) {
-        return Object.entries(filter).every(([key, value]) => {
-            if (key === '$or') return value.some(item => matches(doc, item));
-            if (value && Object.hasOwn(value, '$gt')) return doc[key] > value.$gt;
-            if (value && Object.hasOwn(value, '$exists')) return (doc[key] !== undefined) === value.$exists;
-            return String(doc[key]) === String(value);
-        });
-    }
-    t.mock.method(db, 'getDb', () => ({ collection(name) { return {
-        async insertOne(doc) { const _id = doc._id || new ObjectId(); docs(name).push({ ...doc, _id }); return { insertedId: _id }; },
-        async findOne(filter) { return docs(name).find(doc => matches(doc, filter)) || null; },
-        find() { return { toArray: async () => docs(name) }; },
-        async findOneAndUpdate(filter, update) {
-            const doc = docs(name).find(item => matches(item, filter));
-            if (!doc) return null;
-            Object.assign(doc, update.$set);
-            for (const key of Object.keys(update.$unset || {})) delete doc[key];
-            return doc;
-        },
-        async deleteOne(filter) { const index = docs(name).findIndex(doc => matches(doc, filter)); if (index < 0) return { deletedCount: 0 }; docs(name).splice(index, 1); return { deletedCount: 1 }; },
-    }; } }));
+    const { createMemoryDatabase } = require('./helpers/memoryDatabase');
+    const memory = createMemoryDatabase();
+    const docs = memory.docs;
+    t.mock.method(db, 'getDb', () => memory.database);
     const partner = { _id: new ObjectId(), nom: 'Atelier', email: 'atelier@example.com', passwordHash: await hashPassword('mot-de-passe-test'), role: 'partenaire', actif: true };
-    docs('partenaires').push(partner);
+    await memory.database.collection('partenaires').insertOne(partner);
+    const storedPartner = docs('partenaires')[0];
     const { app } = require('../server');
     const server = app.listen(0);
     await new Promise(resolve => server.once('listening', resolve));
@@ -61,7 +43,9 @@ test('HTTP : authentification partenaire et protection du changement de statut',
         assert.equal(docs('sessionsPartenaires')[0].tokenHash, tokenHash(session.token));
         assert.equal(docs('sessionsPartenaires')[0].token, undefined);
         assert.equal((await request('partenaire/session', 'GET', undefined, session.token)).status, 200);
-        const created = await request('reservation', 'POST', { nom: 'Client', partenaireId: String(new ObjectId()) }, session.token);
+        const catalogue = await (await request('catalogue', 'POST', { titre: 'Atelier', prix: 25 }, session.token)).json();
+        const slot = await (await request(`catalogue/${catalogue._id}/creneaux`, 'POST', { debut: new Date(Date.now()+3600000).toISOString(), fin: new Date(Date.now()+7200000).toISOString() }, session.token)).json();
+        const created = await request('reservation', 'POST', { nom: 'Client', catalogueId: catalogue._id, creneauId: slot._id, partenaireId: String(new ObjectId()) }, session.token);
         assert.equal(created.status, 201);
         const reservation = await created.json();
         assert.equal(reservation.partenaireId, String(partner._id));
@@ -75,13 +59,13 @@ test('HTTP : authentification partenaire et protection du changement de statut',
         assert.equal((await request(route, 'PATCH', { status: 'confirmee' }, session.token)).status, 200);
         assert.equal(docs('reservations')[0].status, 'confirmee');
         assert.equal(docs('reservations')[0].expiresAt.toISOString(), reservation.expiresAt);
-        assert.equal((await request(route, 'PATCH', { description: 'Note publique', partenaireId: String(new ObjectId()), role: 'partenaire' }, session.token)).status, 200);
+        assert.equal((await request(route, 'PATCH', { description: 'Note publique', role: 'partenaire' }, session.token)).status, 200);
         assert.equal(String(docs('reservations')[0].partenaireId), String(partner._id));
-        partner.actif = false;
+        storedPartner.actif = false;
         assert.equal((await request('reservation', 'POST', { nom: 'Client' }, session.token)).status, 403);
-        partner.actif = true; partner.role = 'client';
+        storedPartner.actif = true; storedPartner.role = 'client';
         assert.equal((await request(route, 'PATCH', { status: 'annulee' }, session.token)).status, 403);
-        partner.role = 'partenaire';
+        storedPartner.role = 'partenaire';
         const storedSession = docs('sessionsPartenaires')[0];
         const expiresAt = storedSession.expiresAt;
         storedSession.expiresAt = new Date(Date.now() - 1);

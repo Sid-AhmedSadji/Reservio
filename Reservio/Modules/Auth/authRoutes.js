@@ -9,6 +9,7 @@ router.post('/inscription', loginLimit, controller.inscription);
 router.get('/session', requireUser, controller.session);
 router.post('/deconnexion', requireUser, controller.deconnexion);
 router.get('/usagers', requireUser, allowRoles('admin', 'partenaire'), controller.listUsers);
+router.get('/partenaires', requireUser, allowRoles('admin'), controller.listPartners);
 router.get('/comptes', requireUser, allowRoles('admin'), controller.listAccounts);
 router.post('/comptes', requireUser, allowRoles('admin'), controller.createAccount);
 router.patch('/comptes/:id', requireUser, allowRoles('admin'), controller.updateAccount);

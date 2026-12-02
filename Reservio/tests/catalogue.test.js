@@ -7,7 +7,7 @@ process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017';
 
 function freshModules() {
     for (const modulePath of ['../server', '../Modules/db', '../Modules/index',
-        '../Modules/Auth/authMiddleware', '../Modules/Auth/resourceAccess', '../Modules/Auth/authRoutes', '../Modules/Auth/authControlers',
+        '../Modules/Reservation/bookingService', '../Modules/Catalogue/catalogueAccess', '../Modules/Auth/authMiddleware', '../Modules/Auth/resourceAccess', '../Modules/Auth/authRoutes', '../Modules/Auth/authControlers',
         '../Modules/Partenaire/partenaireAuth', '../Modules/Partenaire/partenaireControlers', '../Modules/Partenaire/partenaireRoutes',
         '../Modules/Paiement/paiementRoutes', '../Modules/Paiement/paiementControlers',
         '../Modules/Recherche/rechercheRoutes', '../Modules/Recherche/rechercheControlers',
@@ -20,52 +20,35 @@ function freshModules() {
 for (const moduleName of ['catalogue', 'paiement', 'recherche', 'reservation']) {
 test(`${moduleName} : CRUD HTTP, client partagé et fermeture après les requêtes en cours`, async (t) => {
     freshModules();
+    // Ces tests HTTP ne doivent jamais contacter le SMTP configuré dans .env.
+    t.mock.method(require('../Modules/Notification/confirmationEmails'), 'startEmailWorker', () => async () => {});
     const auth = require('../Modules/Partenaire/partenaireAuth');
     t.mock.method(auth, 'requirePartner', (req, res, next) => { req.partenaire = { _id: new ObjectId() }; next(); });
-    const documents = new Map();
+    const { createMemoryDatabase } = require('./helpers/memoryDatabase');
+    const memory = createMemoryDatabase();
+    const actorId = new ObjectId();
+    const catalogueId = new ObjectId();
+    const slotId = new ObjectId();
+    if (moduleName === 'reservation') await memory.database.collection('catalogues').insertOne({ _id: catalogueId, titre: 'Test', prix: 25, partenaireId: actorId, creneaux: [{ _id: slotId, debut: new Date(Date.now()+3600000), fin: new Date(Date.now()+7200000) }] });
     let connections = 0;
     let closures = 0;
     let failRead = false;
     let releaseRead;
     let notifyRead;
     const readStarted = new Promise((resolve) => { notifyRead = resolve; });
-    const collection = {
-        async insertOne(doc) {
-            doc._id = new ObjectId();
-            documents.set(doc._id.toHexString(), { ...doc });
-            return { insertedId: doc._id };
-        },
-        find() {
-            return { toArray: async () => {
-                if (failRead) throw new Error('Erreur MongoDB simulée');
-                if (releaseRead) {
-                    notifyRead();
-                    await releaseRead.promise;
-                    assert.equal(closures, 0);
-                }
-                return [...documents.values()];
-            } };
-        },
-        async findOne({ _id }) { return documents.get(_id.toHexString()) || null; },
-        async findOneAndUpdate({ _id }, update, options) {
-            assert.equal(options.returnDocument, 'after');
-            const doc = documents.get(_id.toHexString());
-            if (!doc) return null;
-            Object.assign(doc, update.$set);
-            return doc;
-        },
-        async deleteOne({ _id }) { return { deletedCount: Number(documents.delete(_id.toHexString())) }; },
-    };
     t.mock.method(MongoClient.prototype, 'connect', async function () { connections++; return this; });
     t.mock.method(MongoClient.prototype, 'db', () => ({ collection(name) {
-        if (['partenaires', 'sessionsPartenaires'].includes(name)) return { async createIndex() {} };
-        if (name === 'reservations') return { ...collection, async createIndex() { return 'reservation_expiration'; } };
-        assert.equal(name, `${moduleName}s`);
-        return collection;
+        const collection = memory.database.collection(name);
+        if (name !== `${moduleName}s`) return collection;
+        return { ...collection, find(filter) { return { toArray: async () => {
+            if (failRead) throw new Error('Erreur MongoDB simulee');
+            if (releaseRead) { notifyRead(); await releaseRead.promise; assert.equal(closures, 0); }
+            return collection.find(filter).toArray();
+        } }; } };
     } }));
     t.mock.method(MongoClient.prototype, 'close', async () => { closures++; });
     const generalAuth = require('../Modules/Auth/authMiddleware');
-    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: new ObjectId(), role: 'partenaire', actif: true }; next(); });
+    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: actorId, role: 'partenaire', actif: true }; next(); });
     const { startServer, stopServer } = require('../server');
     const db = require('../Modules/db');
     try {
@@ -82,7 +65,7 @@ test(`${moduleName} : CRUD HTTP, client partagé et fermeture après les requêt
         assert.deepEqual(await (await request()).json(), []);
         const label = moduleName === 'reservation' ? 'nom' : 'titre';
         const editable = moduleName === 'recherche' ? 'zone' : 'description';
-        const created = await request('', 'POST', { [label]: 'Services', [editable]: 'Exemple', montant: 2500, _id: 'ignore' });
+        const created = await request('', 'POST', { [label]: 'Services', [editable]: 'Exemple', montant: 2500, _id: 'ignore', ...(moduleName === 'reservation' ? { catalogueId: String(catalogueId), creneauId: String(slotId) } : {}) });
         assert.equal(created.status, 201);
         const catalogue = await created.json();
         assert.match(catalogue._id, /^[a-f0-9]{24}$/);

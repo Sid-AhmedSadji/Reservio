@@ -11,12 +11,15 @@ const { connectToMongoDB, disconnectFromMongoDB, getDb } = require('./Modules/db
 
 const { initializeExpiration } = require('./Modules/Reservation/reservationExpiration');
 const { initializePartners } = require('./Modules/Partenaire/partenaireModel');
+const { initializeBookings } = require('./Modules/Reservation/bookingService');
+const { initializeEmails, startEmailWorker } = require('./Modules/Notification/confirmationEmails');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 let server;
 let startupPromise;
 let shutdownPromise;
+let stopEmailWorker;
 
 app.use(express.json());
 app.get('/', (req, res) => {
@@ -41,13 +44,16 @@ function startServer() {
             try {
                 await connectToMongoDB();
                 await initializeExpiration(getDb());
+                await initializeBookings(getDb());
                 await initializePartners(getDb());
+                await initializeEmails(getDb());
                 await new Promise((resolve, reject) => {
                     server = app.listen(PORT);
                     server.once('error', reject);
                     server.once('listening', resolve);
                 });
                 console.log(`Serveur démarré sur le port ${server.address().port}`);
+                stopEmailWorker = startEmailWorker(getDb());
                 return server;
             } catch (error) {
                 await disconnectFromMongoDB();
@@ -80,6 +86,7 @@ function stopServer() {
                     });
                 }
             } finally {
+                if (stopEmailWorker) await stopEmailWorker();
                 await disconnectFromMongoDB();
             }
         })();

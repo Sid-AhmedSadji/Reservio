@@ -32,27 +32,11 @@ test('modèles : champs autorisés, dates et identifiants protégés', () => {
 
 test('HTTP : liens catalogue → réservation → paiement/notification en ObjectId', async (t) => {
     const db = require('../Modules/db');
-    const collections = new Map();
-    t.mock.method(db, 'getDb', () => ({ collection(name) {
-        if (!collections.has(name)) collections.set(name, new Map());
-        const docs = collections.get(name);
-        return {
-            async insertOne(doc) {
-                // Vérifier que le contrôleur utilise bien insertedId, sans mutation du document.
-                const insertedId = new ObjectId();
-                docs.set(String(insertedId), { ...doc, _id: insertedId });
-                return { insertedId };
-            },
-            async findOne({ _id }) { return docs.get(String(_id)) || null; },
-            async findOneAndUpdate({ _id }, { $set, $unset }) {
-                const doc = docs.get(String(_id));
-                if (!doc) return null;
-                Object.assign(doc, $set);
-                for (const key of Object.keys($unset || {})) delete doc[key];
-                return doc;
-            },
-        };
-    } }));
+    const { createMemoryDatabase } = require('./helpers/memoryDatabase');
+    const memory = createMemoryDatabase();
+    const collections = memory.tables;
+    const actorId = new ObjectId();
+    t.mock.method(db, 'getDb', () => memory.database);
     const paiementService = require('../Modules/Paiement/paiementService');
     const notificationService = require('../Modules/Notification/notificationService');
     const payer = t.mock.method(paiementService, 'creerPaiement');
@@ -60,7 +44,7 @@ test('HTTP : liens catalogue → réservation → paiement/notification en Objec
     const auth = require('../Modules/Partenaire/partenaireAuth');
     t.mock.method(auth, 'requirePartner', (req, res, next) => { req.partenaire = { _id: new ObjectId() }; next(); });
     const generalAuth = require('../Modules/Auth/authMiddleware');
-    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: new ObjectId(), role: 'partenaire', actif: true }; next(); });
+    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: actorId, role: 'partenaire', actif: true }; next(); });
     const { app } = require('../server');
     const server = app.listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
@@ -74,7 +58,9 @@ test('HTTP : liens catalogue → réservation → paiement/notification en Objec
         assert.equal(created.status, 201);
         const catalogue = await created.json();
         assert.match(catalogue._id, /^[a-f0-9]{24}$/);
-        const reserved = await request('reservation', { nom: 'Client', catalogueId: catalogue._id });
+        const slot = await (await request(`catalogue/${catalogue._id}/creneaux`, { debut: new Date(Date.now()+3600000).toISOString(), fin: new Date(Date.now()+7200000).toISOString() })).json();
+        const slot2 = await (await request(`catalogue/${catalogue._id}/creneaux`, { debut: new Date(Date.now()+10800000).toISOString(), fin: new Date(Date.now()+14400000).toISOString() })).json();
+        const reserved = await request('reservation', { nom: 'Client', catalogueId: catalogue._id, creneauId: slot._id });
         assert.equal(reserved.status, 201);
         const reservation = await reserved.json();
         assert.equal(reservation.catalogueId, catalogue._id);
@@ -92,7 +78,7 @@ test('HTTP : liens catalogue → réservation → paiement/notification en Objec
         assert.equal(payer.mock.callCount(), 1);
         assert.equal(collections.get('reservations').get(reservation._id).expiresAt, undefined);
         assert.ok(collections.get('reservations').get(reservation._id).paidAt instanceof Date);
-        const pending = await (await request('reservation', { nom: 'Sans paiement' })).json();
+        const pending = await (await request('reservation', { nom: 'Sans paiement', catalogueId: catalogue._id, creneauId: slot2._id })).json();
         const pendingDoc = collections.get('reservations').get(pending._id);
         const originalDeadline = pendingDoc.expiresAt;
         assert.equal((await request('paiement', { montant: 2500, reservationId: pending._id, scenario: 'refuse' })).status, 402);

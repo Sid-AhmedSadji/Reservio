@@ -27,7 +27,7 @@ test('paiement accepté : protection atomique uniquement avant échéance', asyn
     const paiement = { statut: 'accepte', montant: 2500, reference: 'sim_test' };
     let reservation = { _id: 'id', expiresAt: new Date(now.getTime() + 1) };
     const collection = { async findOneAndUpdate(filter, update, options) {
-        assert.deepEqual(filter, { _id: 'id', $or: [{ expiresAt: { $gt: now } }, { expiresAt: { $exists: false } }] });
+        assert.deepEqual(filter, { _id: 'id', status: { $ne: 'annulee' }, paidAt: { $exists: false }, $or: [{ expiresAt: { $gt: now } }, { expiresAt: { $exists: false } }] });
         assert.equal(options.returnDocument, 'after');
         if (!reservation || (reservation.expiresAt && reservation.expiresAt <= now)) return null;
         Object.assign(reservation, update.$set);
@@ -36,6 +36,7 @@ test('paiement accepté : protection atomique uniquement avant échéance', asyn
     } };
     assert.ok(await protectPaidReservation(collection, 'id', paiement, now));
     assert.equal(reservation.expiresAt, undefined);
+    assert.equal(reservation.confirmationEmailPending, true);
     assert.deepEqual(reservation.paiementAccepte, paiement);
     assert.equal(isExpired(reservation, new Date('2099-01-01')), false);
     reservation = { _id: 'id', expiresAt: now };

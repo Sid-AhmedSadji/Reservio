@@ -14,8 +14,8 @@ async function protectPaidReservation(collection, id, paiement, now = new Date()
     // Mise ? jour atomique face au TTL. La preuve reste dans la r?servation
     // m?me si l'?criture ult?rieure de l'historique des paiements ?choue.
     return collection.findOneAndUpdate(
-        { _id: id, $or: [{ expiresAt: { $gt: now } }, { expiresAt: { $exists: false } }] },
-        { $unset: { expiresAt: '' }, $set: { paidAt: now, paiementAccepte: paiement } },
+        { _id: id, status: { $ne: 'annulee' }, paidAt: { $exists: false }, $or: [{ expiresAt: { $gt: now } }, { expiresAt: { $exists: false } }] },
+        { $unset: { expiresAt: '' }, $set: { paidAt: now, paiementAccepte: paiement, confirmationEmailPending: true } },
         { returnDocument: 'after' }
     );
 }

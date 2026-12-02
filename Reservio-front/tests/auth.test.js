@@ -2,8 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { homeFor, pagesFor, moduleFor } from '../src/Modules/Auth/permissions.js';
 import reservation from '../src/Modules/Reservation/index.js';
+import catalogue from '../src/Modules/Catalogue/index.js';
+import { managesCatalogue, canBookCatalogue } from '../src/Modules/Catalogue/planning.js';
 import { request } from '../src/shared/api.js';
 import { saveToken, getToken } from '../src/Modules/Auth/session.js';
+
+test('catalogue : gestion par propriétaire et réservation selon le rôle', () => {
+    const offer = { _id: 'offre', partenaireId: 'owner' };
+    const owner = { _id: 'owner', role: 'partenaire' };
+    const other = { _id: 'other', role: 'partenaire' };
+    assert.equal(managesCatalogue(owner, offer), true);
+    assert.equal(managesCatalogue(other, offer), false);
+    assert.equal(canBookCatalogue(other, offer), false);
+    assert.equal(canBookCatalogue(owner, offer), true);
+    assert.equal(canBookCatalogue({ role: 'usager' }, offer), true);
+    assert.equal(canBookCatalogue({ role: 'admin' }, offer), false);
+    assert.equal(canBookCatalogue({ role: 'usager' }, { _id: 'ancien' }), false);
+    const module = moduleFor(catalogue, owner);
+    assert.equal(module.canManage(offer), true);
+    assert.equal(module.canManage({ partenaireId: 'other' }), false);
+    assert.equal(module.fields.some(field => field.name === 'partenaireId'), false);
+});
 
 test('redirection et droits des trois espaces', () => {
     assert.equal(homeFor('admin'), 'administration');

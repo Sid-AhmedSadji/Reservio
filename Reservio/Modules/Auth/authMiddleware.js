@@ -21,6 +21,6 @@ function allowRoles(...roles) {
         next();
     };
 }
-const ownFilter = req => req.utilisateur?.role === 'usager' ? { usagerId: req.utilisateur._id } : {};
-const isOwn = (req, record) => req.utilisateur?.role !== 'usager' || String(record.usagerId) === String(req.utilisateur._id);
+const ownFilter = req => req.utilisateur?.role === 'usager' ? { usagerId: req.utilisateur._id } : req.utilisateur?.role === 'partenaire' ? { partenaireId: req.utilisateur._id } : {};
+const isOwn = (req, record) => Object.entries(ownFilter(req)).every(([key, value]) => String(record[key]) === String(value));
 module.exports = { requireUser, allowRoles, ownFilter, isOwn, ROLES };

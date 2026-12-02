@@ -16,6 +16,7 @@ export function validateTestCard({ holder, number, expiry, cvc }, now = new Date
     return card.scenario;
 }
 export function paymentAmount(reservation, catalogue) {
+    if (Number.isSafeInteger(reservation?.montant) && reservation.montant > 0) return reservation.montant;
     const offer = catalogue.find(item => item._id === reservation?.catalogueId);
     if (!offer || offer.prix === '' || offer.prix == null) return null;
     const amount = Math.round(Number(offer.prix) * 100);
@@ -32,5 +33,5 @@ export function buildSimulatedPayment(reservation, catalogue, paiements, card, n
     const scenario = validateTestCard(card, now);
     const offer = catalogue.find(item => item._id === reservation.catalogueId);
     // Liste explicite : aucune donnée de carte ne quitte le navigateur.
-    return { reservationId: reservation._id, titre: offer.titre || 'Réservation', montant, devise: 'EUR', scenario, date: now.toISOString() };
+    return { reservationId: reservation._id, titre: offer?.titre || 'Réservation', montant, devise: 'EUR', scenario, date: now.toISOString() };
 }

@@ -69,6 +69,7 @@ async function createAccount(req, res) {
     catch (error) { if (error.code === 11000) return res.status(409).json({ message: 'Cet e-mail est déjà utilisé.' }); throw error; }
 }
 async function updateAccount(req, res) {
+    if (Object.hasOwn(req.body || {}, 'role')) return res.status(403).json({ message: 'La modification des rôles n’est pas autorisée.' });
     if (typeof req.body?.actif !== 'boolean') return res.status(400).json({ message: 'Le champ actif doit être un booléen.' });
     // Les comptes administrateurs ne sont pas désactivables ici : pas de perte du dernier admin.
     const account = await accounts().findOneAndUpdate({ _id: new ObjectId(req.params.id), role: { $ne: 'admin' } }, { $set: { actif: req.body.actif } }, { returnDocument: 'after' });
@@ -76,4 +77,8 @@ async function updateAccount(req, res) {
     if (!account.actif) await db.getDb().collection('sessionsPartenaires').deleteMany({ partenaireId: account._id });
     res.json(publicAccount(account));
 }
-module.exports = { connexion, inscription, session, deconnexion, installation, initialAdmin, listAccounts, listUsers, createAccount, updateAccount };
+async function listPartners(req, res) {
+    const partners = await accounts().find({ role: 'partenaire', actif: true }).toArray();
+    res.json(partners.map(({ _id, nom }) => ({ _id, nom })));
+}
+module.exports = { connexion, inscription, session, deconnexion, installation, initialAdmin, listAccounts, listUsers, listPartners, createAccount, updateAccount };

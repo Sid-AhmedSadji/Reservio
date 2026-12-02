@@ -6,6 +6,13 @@ const reservation = { _id: 'reservation', catalogueId: 'offre', expiresAt: '2026
 const catalogue = [{ _id: 'offre', titre: 'Atelier', prix: 19.99 }];
 const card = { holder: 'Camille Test', number: TEST_CARDS[0].number, expiry: '12/27', cvc: '123' };
 
+test('le paiement conserve le prix réservé après modification ou archivage du catalogue', () => {
+    const booked = { ...reservation, montant: 2500 };
+    assert.equal(paymentAmount(booked, catalogue), 2500);
+    assert.equal(paymentAmount(booked, []), 2500);
+    assert.equal(buildSimulatedPayment(booked, [], [], card, now).montant, 2500);
+});
+
 test('simulation : les champs de carte ne sont jamais inclus dans la requête', () => {
     const payload = buildSimulatedPayment(reservation, catalogue, [], card, now);
     assert.deepEqual(payload, { reservationId: 'reservation', titre: 'Atelier', montant: 1999, devise: 'EUR', scenario: 'accepte', date: now.toISOString() });

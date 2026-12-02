@@ -15,7 +15,7 @@ test('mots de passe salés et validation des identifiants', async () => {
     assert.throws(() => credentials({ email: { $ne: null }, motDePasse: 'secret' }), { status: 400 });
 });
 
-test('HTTP : seuls les partenaires authentifiés créent et changent le statut', async t => {
+test('HTTP : authentification partenaire et protection du changement de statut', async t => {
     const collections = new Map();
     const docs = name => { if (!collections.has(name)) collections.set(name, []); return collections.get(name); };
     function matches(doc, filter) {

@@ -60,7 +60,7 @@ test('HTTP : liens catalogue → réservation → paiement/notification en Objec
     const auth = require('../Modules/Partenaire/partenaireAuth');
     t.mock.method(auth, 'requirePartner', (req, res, next) => { req.partenaire = { _id: new ObjectId() }; next(); });
     const generalAuth = require('../Modules/Auth/authMiddleware');
-    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: new ObjectId(), role: 'admin', actif: true }; next(); });
+    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: new ObjectId(), role: 'partenaire', actif: true }; next(); });
     const { app } = require('../server');
     const server = app.listen(0);
     await new Promise((resolve) => server.once('listening', resolve));

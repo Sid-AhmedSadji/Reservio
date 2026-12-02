@@ -3,7 +3,12 @@ export const homeFor = role => ({ admin: 'administration', partenaire: 'reservat
 export const pagesFor = role => role === 'usager' ? ['espace-usager', 'catalogue', 'reservation', 'paiement', 'connexion'] : role === 'admin' ? ['administration', 'dashboard', 'catalogue', 'reservation', 'recherche', 'paiement', 'notification', 'connexion'] : role === 'partenaire' ? ['dashboard', 'catalogue', 'reservation', 'recherche', 'paiement', 'notification', 'connexion'] : ['connexion'];
 export function moduleFor(module, user) {
     if (!module) return undefined;
-    if (user?.role === 'usager') return { ...module, readonly: true, canCreate: module.key === 'paiement', label: module.key === 'reservation' ? 'Mes réservations' : module.key === 'paiement' ? 'Mes paiements' : module.label };
-    if (module.key === 'reservation' && user?.role !== 'partenaire') return { ...module, canCreate: false, fields: module.fields.filter(field => field.name !== 'status'), notice: 'Seuls les partenaires peuvent créer une réservation et changer son statut.' };
+    if (user?.role === 'usager') return {
+        ...module, readonly: true, canCreate: ['reservation', 'paiement'].includes(module.key),
+        fields: module.key === 'reservation' ? module.fields.filter(field => !['status', 'usagerId'].includes(field.name)) : module.fields,
+        label: module.key === 'reservation' ? 'Mes réservations' : module.key === 'paiement' ? 'Mes paiements' : module.label,
+        ...(module.key === 'reservation' ? { notice: 'Réservez une offre pour votre compte. La réservation sera en attente et expirera après 15 minutes sans paiement accepté.' } : {}),
+    };
+    if (module.key === 'reservation' && user?.role !== 'partenaire') return { ...module, canCreate: false, fields: module.fields.filter(field => field.name !== 'status'), notice: 'Les usagers et partenaires peuvent créer une réservation. Seuls les partenaires peuvent changer son statut.' };
     return module;
 }

@@ -8,7 +8,7 @@ function resourceAccess(resource) {
             if (role !== 'usager') return next();
             const read = ['GET', 'HEAD'].includes(req.method);
             if (['reservation', 'paiement'].includes(resource) && read) return next();
-            if (resource === 'paiement' && req.method === 'POST') return next();
+            if (['reservation', 'paiement'].includes(resource) && req.method === 'POST') return next();
             return res.status(403).json({ message: 'Cette action est réservée à l’espace de gestion.' });
         });
     };

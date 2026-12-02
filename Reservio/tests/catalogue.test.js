@@ -65,7 +65,7 @@ test(`${moduleName} : CRUD HTTP, client partagé et fermeture après les requêt
     } }));
     t.mock.method(MongoClient.prototype, 'close', async () => { closures++; });
     const generalAuth = require('../Modules/Auth/authMiddleware');
-    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: new ObjectId(), role: 'admin', actif: true }; next(); });
+    t.mock.method(generalAuth, 'requireUser', (req, res, next) => { req.utilisateur = { _id: new ObjectId(), role: 'partenaire', actif: true }; next(); });
     const { startServer, stopServer } = require('../server');
     const db = require('../Modules/db');
     try {

@@ -71,14 +71,35 @@ test('authentification commune, administration, droits et isolation entre usager
         assert.equal(partner.utilisateur.role, 'partenaire');
         assert.equal((await request('auth/comptes', 'GET', undefined, partner.token)).status, 403);
         assert.equal((await request('reservation', 'POST', { nom: 'Client' }, admin.token)).status, 403);
-        assert.equal((await request('reservation', 'POST', { nom: 'Client' }, alice.token)).status, 403);
+        assert.equal((await request('reservation', 'POST', { nom: 'Client' }, alice.token)).status, 400);
+        const catalogue = await (await request('catalogue', 'POST', { titre: 'Atelier', prix: 25 }, admin.token)).json();
+        assert.equal((await request('reservation', 'POST', { catalogueId: String(new ObjectId()) }, alice.token)).status, 400);
+        assert.equal((await request('reservation', 'POST', { catalogueId: 'invalide' }, alice.token)).status, 400);
+        assert.equal((await request('reservation', 'POST', { catalogueId: catalogue._id }, undefined)).status, 401);
+        assert.equal((await request('reservation', 'POST', { catalogueId: catalogue._id, status: 'confirmee' }, alice.token)).status, 403);
+        const booked = await request('reservation', 'POST', {
+            catalogueId: catalogue._id, numeroTelephone: '0612345678',
+            usagerId: bob.utilisateur._id, partenaireId: partner.utilisateur._id,
+            expiresAt: '2099-01-01', paidAt: '2026-01-01',
+        }, alice.token);
+        assert.equal(booked.status, 201);
+        const self = await booked.json();
+        assert.equal(self.usagerId, alice.utilisateur._id);
+        assert.equal(self.catalogueId, catalogue._id);
+        assert.equal(self.nom, 'Alice');
+        assert.equal(self.status, 'en_attente');
+        assert.equal(self.partenaireId, undefined);
+        assert.equal(self.paidAt, undefined);
+        assert.equal(new Date(self.expiresAt) - new Date(self.createdAt), 15 * 60 * 1000);
+        assert.equal((await request(`reservation/${self._id}`, 'GET', undefined, bob.token)).status, 404);
+        assert.equal((await request(`reservation/${self._id}`, 'PATCH', { status: 'confirmee' }, alice.token)).status, 403);
         const own = await (await request('reservation', 'POST', { nom: 'Alice', usagerId: alice.utilisateur._id }, partner.token)).json();
         const other = await (await request('reservation', 'POST', { nom: 'Bob', usagerId: bob.utilisateur._id }, partner.token)).json();
         assert.equal(own.usagerId, alice.utilisateur._id);
         assert.equal((await request(`reservation/${own._id}`, 'PATCH', { status: 'confirmee' }, admin.token)).status, 403);
         assert.equal((await request(`reservation/${own._id}`, 'PATCH', { status: 'confirmee' }, alice.token)).status, 403);
         assert.equal((await request(`reservation/${own._id}`, 'PATCH', { status: 'confirmee' }, partner.token)).status, 200);
-        assert.deepEqual((await (await request('reservation', 'GET', undefined, alice.token)).json()).map(row => row._id), [own._id]);
+        assert.deepEqual((await (await request('reservation', 'GET', undefined, alice.token)).json()).map(row => row._id), [self._id, own._id]);
         assert.equal((await request(`reservation/${other._id}`, 'GET', undefined, alice.token)).status, 404);
         assert.equal((await request(`reservation/${other._id}`, 'DELETE', undefined, alice.token)).status, 403);
         assert.equal((await request('paiement', 'POST', { montant: 2500, reservationId: other._id }, alice.token)).status, 404);

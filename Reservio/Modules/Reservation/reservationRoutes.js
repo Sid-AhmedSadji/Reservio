@@ -1,8 +1,9 @@
 ﻿const router = require('express').Router();
 const controller = require('./reservationControlers');
-const { requirePartner, requirePartnerForStatus } = require('../Partenaire/partenaireAuth');
+const { requirePartnerForStatus } = require('../Partenaire/partenaireAuth');
+const { allowRoles } = require('../Auth/authMiddleware');
 
-router.post('/', requirePartner, controller.newReservation);
+router.post('/', allowRoles('partenaire', 'usager'), controller.newReservation);
 router.get('/', controller.getReservation);
 router.get('/:id', controller.getReservationById);
 router.patch('/:id', requirePartnerForStatus, controller.updateReservation);

@@ -9,8 +9,19 @@ const { expirationDates, isExpired } = require('./reservationExpiration');
 const { ownFilter, isOwn } = require('../Auth/authMiddleware');
 
 async function newReservation(req, res) {
-    const reservation = { status: 'en_attente', ...reservationData(req.body), ...expirationDates(), partenaireId: req.partenaire._id };
-    if (req.body.usagerId) {
+    const isUsager = req.utilisateur.role === 'usager';
+    if (isUsager && !req.body?.catalogueId) return res.status(400).json({ message: 'Choisissez une offre du catalogue pour réserver.' });
+    if (isUsager && req.body.status !== undefined && req.body.status !== 'en_attente') return res.status(403).json({ message: 'Seul un partenaire peut choisir un autre statut.' });
+    const reservation = { status: 'en_attente', ...reservationData(req.body), ...expirationDates() };
+    if (isUsager) {
+        // Le compte propriétaire vient de la session, jamais du formulaire.
+        reservation.usagerId = req.utilisateur._id;
+        reservation.status = 'en_attente';
+        if (!reservation.nom) reservation.nom = req.utilisateur.nom;
+    } else {
+        reservation.partenaireId = req.utilisateur._id;
+    }
+    if (!isUsager && req.body.usagerId) {
         if (typeof req.body.usagerId !== 'string' || !ObjectId.isValid(req.body.usagerId)) return res.status(400).json({ message: 'Identifiant usager invalide.' });
         const usager = await getDb().collection('partenaires').findOne({ _id: new ObjectId(req.body.usagerId), role: 'usager', actif: true });
         if (!usager) return res.status(400).json({ message: 'Usager actif introuvable.' });

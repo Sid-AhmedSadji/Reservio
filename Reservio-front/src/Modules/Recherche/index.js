@@ -1,0 +1,1 @@
+export default {key:'recherche',label:'Recherches',singular:'une recherche',intro:'Retrouvez vos critères et explorez le catalogue.',fields:[{name:'titre',label:'Mot-clé',required:true},{name:'zone',label:'Ville / zone'},{name:'date',label:'Date de recherche',type:'date',required:true}],columns:['titre','zone','date']};

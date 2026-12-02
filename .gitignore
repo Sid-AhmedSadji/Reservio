@@ -1,2 +1,11 @@
-﻿node_modules/
+# Dependencies and generated builds, in every project.
+node_modules/
+dist/
+coverage/
+
+# Local configuration and secrets.
 .env
+.env.*
+!.env.example
+*.local
+*.log

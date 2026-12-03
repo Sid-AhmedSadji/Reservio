@@ -93,6 +93,8 @@ Les tentatives de connexion, inscription et installation sont limitées ensemble
 
 ## Organisation du front
 
+Dans **Catalogue → Créer / Modifier → Photo de la ville**, six illustrations locales sont proposées : Paris, Lyon, Marseille, Bordeaux, Nice et Toulouse. Le choix est conservé dans `imageVille` ; **Sans photo** rétablit le visuel abstrait. Ces images illustrent la destination, pas l'établissement. Les photos sont dans `public/images/cities`, avec leurs auteurs, sources et licences dans `credits.json`. Les crédits sont aussi affichés sur les cartes. Le script `python scripts/downloadCityImages.py` permet de télécharger à nouveau les fichiers depuis Wikimedia Commons. Les photos conservent leurs licences CC BY / CC BY-SA respectives, y compris pour leur cadrage d'affichage.
+
 `src/Modules` contient `Auth`, `Administration`, `Usager`, `Catalogue`, `Reservation`, `Recherche`, `Paiement` et `Notification`. Les modules métier déclarent leurs champs et colonnes ; `ResourcePage` mutualise listes, filtres, fiches et formulaires. `shared/api.js` isole les échanges HTTP. Les règles de navigation et d’affichage par rôle sont dans `Modules/Auth/permissions.js`.
 
 Les listes, réservations et comptes proviennent exclusivement de l’API. Les anciens profils et données de démonstration ne sont plus utilisés et ne sont pas transférés dans MongoDB.

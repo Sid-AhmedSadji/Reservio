@@ -4,6 +4,7 @@ const { catalogueData } = require('./catalogueModel');
 const { canManageCatalogue, managementFilter } = require('./catalogueAccess');
 const { parseSlot } = require('../Reservation/bookingService');
 const { isExpired } = require('../Reservation/reservationExpiration');
+const catalogueCache = require('./catalogueCache');
 const catalogues = () => db.getDb().collection('catalogues');
 
 async function newCatalogue(req, res) {
@@ -16,9 +17,27 @@ async function newCatalogue(req, res) {
     } else if (req.body?.partenaireId && String(req.body.partenaireId) !== String(owner._id)) return res.status(403).json({ message: 'Vous ne pouvez créer que vos propres catalogues.' });
     Object.assign(catalogue, { partenaireId: owner._id, partenaire: owner.nom || 'Partenaire', creneaux: [], archive: false });
     const { insertedId } = await catalogues().insertOne(catalogue);
+    await catalogueCache.invalidate();
     res.status(201).location(`${req.baseUrl}/${insertedId}`).json({ ...catalogue, _id: insertedId });
 }
-async function getCatalogue(req, res) { res.json(await catalogues().find({ archive: { $ne: true } }).toArray()); }
+async function getCatalogue(req, res) {
+    const filter = { archive: { $ne: true } };
+    const literalPattern = (name) => {
+        const value = req.query[name];
+        if (value === undefined) return '';
+        if (typeof value !== 'string' || value.length > 200) {
+            throw Object.assign(new Error('Critère de recherche invalide (200 caractères maximum).'), { status: 400 });
+        }
+        return value.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    };
+    const keyword = literalPattern('q');
+    const zone = literalPattern('zone');
+    if (keyword) filter.$or = ['titre', 'description', 'zone', 'adresse', 'partenaire'].map(field => ({ [field]: { $regex: keyword, $options: 'i' } }));
+    if (zone) filter.zone = { $regex: zone, $options: 'i' };
+    const { rows, status } = await catalogueCache.read({ keyword, zone }, () => catalogues().find(filter).toArray());
+    res.set('X-Cache', status);
+    res.json(rows);
+}
 async function getCatalogueById(req, res) {
     const catalogue = await catalogues().findOne({ _id: new ObjectId(req.params.id), archive: { $ne: true } });
     if (!catalogue) return res.status(404).json({ message: 'Catalogue introuvable.' });
@@ -42,12 +61,14 @@ async function updateCatalogue(req, res) {
     if (changes.partenaireId) filter.partenaireId = { $exists: false };
     const result = await catalogues().findOneAndUpdate(filter, { $set: changes }, { returnDocument: 'after' });
     if (!result) return res.status(409).json({ message: 'Le catalogue a été modifié. Actualisez la page.' });
+    await catalogueCache.invalidate();
     res.json(result);
 }
 async function deleteCatalogue(req, res) {
     // Archivage : conserve les créneaux et les références des réservations existantes.
     const result = await catalogues().findOneAndUpdate({ _id: new ObjectId(req.params.id), ...managementFilter(req.utilisateur), archive: { $ne: true } }, { $set: { archive: true } }, { returnDocument: 'after' });
     if (!result) return res.status(404).json({ message: 'Catalogue introuvable ou accès refusé.' });
+    await catalogueCache.invalidate();
     res.status(204).end();
 }
 async function getPlanning(req, res) {
@@ -67,6 +88,7 @@ async function addSlot(req, res) {
     // Vérification et insertion atomiques, même lors d'ajouts simultanés.
     const result = await catalogues().findOneAndUpdate({ _id, ...managementFilter(req.utilisateur), archive: { $ne: true }, creneaux: { $not: { $elemMatch: { debut: { $lt: slot.fin }, fin: { $gt: slot.debut } } } } }, { $push: { creneaux: slot } }, { returnDocument: 'after' });
     if (!result) return res.status(409).json({ message: 'Ce créneau chevauche un créneau existant ou le catalogue est indisponible.' });
+    await catalogueCache.invalidate();
     res.status(201).json(slot);
 }
 module.exports = { newCatalogue, getCatalogue, getCatalogueById, updateCatalogue, deleteCatalogue, getPlanning, addSlot };

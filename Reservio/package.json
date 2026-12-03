@@ -6,11 +6,16 @@
   "scripts": {
     "preview:emails": "node scripts/previewEmails.js",
     "start": "node server.js",
-    "test": "node --test tests/catalogue.test.js tests/notification.test.js tests/paiement.test.js tests/models.test.js tests/expiration.test.js tests/partenaire.test.js tests/auth.test.js",
-    "test:db": "node --test tests/db.test.js",
-    "test:reservation-concurrente": "node --test tests/reservation.concurrent.test.js",
-    "test:email": "node --test tests/email.smtp.test.js",
-    "test:integration": "node --test tests/booking.integration.test.js tests/email.integration.test.js"
+    "test": "node --require ./tests/helpers/disableCache.js --test tests/catalogue.test.js tests/notification.test.js tests/paiement.test.js tests/models.test.js tests/expiration.test.js tests/partenaire.test.js tests/auth.test.js",
+    "test:db": "node --require ./tests/helpers/disableCache.js --test tests/db.test.js",
+    "test:reservation-concurrente": "node --require ./tests/helpers/disableCache.js --test tests/reservation.concurrent.test.js",
+    "test:email": "node --require ./tests/helpers/disableCache.js --test tests/email.smtp.test.js",
+    "test:integration": "node --require ./tests/helpers/disableCache.js --test tests/booking.integration.test.js tests/email.integration.test.js tests/catalogue-search.integration.test.js",
+    "test:perf": "node scripts/runK6.js smoke",
+    "test:perf:load": "node scripts/runK6.js load",
+    "test:perf:isolated": "node scripts/runK6.js isolated",
+    "redis:start": "node scripts/startRedis.js",
+    "test:redis": "node --test tests/redis.integration.test.js"
   },
   "keywords": [],
   "author": "",
@@ -19,7 +24,8 @@
   "dependencies": {
     "express": "^5.3.0",
     "mongodb": "^7.9.1",
-    "nodemailer": "^10.6.3"
+    "nodemailer": "^10.6.3",
+    "redis": "^6.4.0"
   },
   "engines": {
     "node": ">=22.14.0"

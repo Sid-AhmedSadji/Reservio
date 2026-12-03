@@ -8,6 +8,7 @@ const express = require('express');
 const { BSON } = require('mongodb');
 const routes = require('./Modules/index.js');
 const { connectToMongoDB, disconnectFromMongoDB, getDb } = require('./Modules/db');
+const catalogueCache = require('./Modules/Catalogue/catalogueCache');
 
 const { initializeExpiration } = require('./Modules/Reservation/reservationExpiration');
 const { initializePartners } = require('./Modules/Partenaire/partenaireModel');
@@ -56,6 +57,7 @@ function startServer() {
                 stopEmailWorker = startEmailWorker(getDb());
                 return server;
             } catch (error) {
+                await catalogueCache.close();
                 await disconnectFromMongoDB();
                 throw error;
             }
@@ -87,6 +89,7 @@ function stopServer() {
                 }
             } finally {
                 if (stopEmailWorker) await stopEmailWorker();
+                await catalogueCache.close();
                 await disconnectFromMongoDB();
             }
         })();

@@ -9,3 +9,6 @@ coverage/
 !.env.example
 *.local
 *.log
+
+# Generated k6 performance reports.
+Reservio/tests/k6/results/

@@ -9,6 +9,8 @@ coverage/
 !.env.example
 *.local
 *.log
+.certs/
+.generated/
 
 # Generated k6 performance reports.
 Reservio/tests/k6/results/

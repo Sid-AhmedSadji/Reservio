@@ -1,0 +1,384 @@
+{
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 5528.8075
+  },
+  "metrics": {
+    "catalogue_ms": {
+      "thresholds": {
+        "p(95)<500": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 10.5305,
+        "med": 13.6367,
+        "p(95)": 15.34094,
+        "p(99)": 15.475548,
+        "max": 15.5092,
+        "avg": 13.440539999999999
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.35634375,
+        "min": 0,
+        "med": 0,
+        "p(95)": 1.425375,
+        "p(99)": 4.846274999999999,
+        "max": 5.7015
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 0,
+        "med": 0.47575,
+        "p(95)": 4.0146749999999995,
+        "p(99)": 11.218454999999995,
+        "max": 13.0194,
+        "avg": 1.1924875
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 68.571675,
+        "p(99)": 86.29993499999999,
+        "max": 90.732,
+        "avg": 21.0289125,
+        "min": 4.8759,
+        "med": 11.61735
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 1085.19148,
+        "min": 1065.1979,
+        "med": 1067.2962,
+        "p(95)": 1141.95804,
+        "p(99)": 1156.8572080000001,
+        "max": 1160.582
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 1.5501,
+        "p(99)": 1.6103399999999999,
+        "max": 1.6254,
+        "avg": 0.1969,
+        "min": 0,
+        "med": 0
+      }
+    },
+    "checks": {
+      "contains": "default",
+      "values": {
+        "fails": 0,
+        "rate": 1,
+        "passes": 75
+      },
+      "thresholds": {
+        "rate==1": {
+          "ok": true
+        }
+      },
+      "type": "rate"
+    },
+    "http_req_tls_handshaking": {
+      "contains": "time",
+      "values": {
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0
+      },
+      "type": "trend"
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 16
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 68.78315,
+        "p(99)": 87.01894999999999,
+        "max": 91.5779,
+        "avg": 22.577743750000003,
+        "min": 5.3592,
+        "med": 12.54875
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 5,
+        "rate": 0.9043541487020483
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 12.54875,
+        "p(95)": 68.78315,
+        "p(99)": 87.01894999999999,
+        "max": 91.5779,
+        "avg": 22.577743750000003,
+        "min": 5.3592
+      }
+    },
+    "keyword_zone_ms": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 47.89305999999999,
+        "p(99)": 55.211172,
+        "max": 57.0407,
+        "avg": 17.7876,
+        "min": 5.3592,
+        "med": 9.7084
+      },
+      "thresholds": {
+        "p(95)<500": {
+          "ok": true
+        }
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 16,
+        "rate": 2.8939332758465546
+      }
+    },
+    "http_req_blocked": {
+      "contains": "time",
+      "values": {
+        "med": 0,
+        "p(95)": 2.360925,
+        "p(99)": 2.848185,
+        "max": 2.97,
+        "avg": 0.32049375,
+        "min": 0
+      },
+      "type": "trend"
+    },
+    "keyword_ms": {
+      "contains": "time",
+      "values": {
+        "avg": 22.70506,
+        "min": 9.2333,
+        "med": 12.2391,
+        "p(95)": 52.73507999999999,
+        "p(99)": 59.494935999999996,
+        "max": 61.1849
+      },
+      "thresholds": {
+        "p(95)<500": {
+          "ok": true
+        }
+      },
+      "type": "trend"
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 1591896,
+        "rate": 287927.55038043915
+      }
+    },
+    "cache_hit_rate": {
+      "values": {
+        "rate": 0.8666666666666667,
+        "passes": 13,
+        "fails": 2
+      },
+      "type": "rate",
+      "contains": "default"
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 1577,
+        "rate": 285.233298500626
+      }
+    }
+  },
+  "setup_data": {
+    "keyword": "Restaurant",
+    "zone": "Paris"
+  },
+  "root_group": {
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+      {
+        "name": "catalogue : HTTP 200",
+        "path": "::catalogue : HTTP 200",
+        "id": "82f47c06fe09cf0bb66a0cb77dda1b18",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "id": "520a3c06c73ad5805867ffc1b456e44c",
+        "passes": 5,
+        "fails": 0,
+        "name": "catalogue : liste JSON",
+        "path": "::catalogue : liste JSON"
+      },
+      {
+        "id": "70a3218139f0de5ea22f0d1dad4d8660",
+        "passes": 5,
+        "fails": 0,
+        "name": "catalogue : offres actives",
+        "path": "::catalogue : offres actives"
+      },
+      {
+        "name": "catalogue : mot-clé respecté",
+        "path": "::catalogue : mot-clé respecté",
+        "id": "bfd61e6daf5b0816cc2ea33c059a8981",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "passes": 5,
+        "fails": 0,
+        "name": "catalogue : ville respectée",
+        "path": "::catalogue : ville respectée",
+        "id": "18c685cedab8b7355d43adedb823d6a1"
+      },
+      {
+        "name": "keyword : HTTP 200",
+        "path": "::keyword : HTTP 200",
+        "id": "a0d56e0f07fffa0bf6ae22aabd76535f",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "path": "::keyword : liste JSON",
+        "id": "7a54e98e97a2b430afc3655c7af69bef",
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword : liste JSON"
+      },
+      {
+        "name": "keyword : offres actives",
+        "path": "::keyword : offres actives",
+        "id": "0d770a06be111a3598477fce788581b1",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword : mot-clé respecté",
+        "path": "::keyword : mot-clé respecté",
+        "id": "8b70b1e0fd5f7cf2d4cbf10bf790509a"
+      },
+      {
+        "name": "keyword : ville respectée",
+        "path": "::keyword : ville respectée",
+        "id": "ab70f9b6110387603162961da2891ed0",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "path": "::keyword_zone : HTTP 200",
+        "id": "7405b134bbd17897abe2754626c82fae",
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword_zone : HTTP 200"
+      },
+      {
+        "name": "keyword_zone : liste JSON",
+        "path": "::keyword_zone : liste JSON",
+        "id": "33cd088c5c53a847f449de82118b7769",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword_zone : offres actives",
+        "path": "::keyword_zone : offres actives",
+        "id": "9f433d9ac5df2b9dcc0a20a0cca22ea0"
+      },
+      {
+        "fails": 0,
+        "name": "keyword_zone : mot-clé respecté",
+        "path": "::keyword_zone : mot-clé respecté",
+        "id": "f0c4beefea2b397efd721ef2b0bc0549",
+        "passes": 5
+      },
+      {
+        "name": "keyword_zone : ville respectée",
+        "path": "::keyword_zone : ville respectée",
+        "id": "3f582b34da55db1be68bb19903218718",
+        "passes": 5,
+        "fails": 0
+      }
+    ],
+    "name": ""
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "p(95)",
+      "p(99)",
+      "max"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": true
+  }
+}

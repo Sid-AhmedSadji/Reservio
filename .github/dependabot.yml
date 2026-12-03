@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /Reservio V2/Reservio-back
+    schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directory: /Reservio V2/Reservio-front
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /Reservio V2/Reservio-back/docker
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

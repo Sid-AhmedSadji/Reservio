@@ -1,0 +1,16 @@
+# Resolve Docker service names at request time, including after replacements.
+resolver 127.0.0.11 valid=5s ipv6=off;
+set $frontend_backend https://frontend:443;
+proxy_ssl_name frontend;
+proxy_set_header Host $http_host;
+proxy_set_header Proxy "";
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Forwarded-Port $server_port;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_http_version 1.1;
+proxy_buffering off;
+proxy_connect_timeout 5s;
+proxy_read_timeout 20s;
+proxy_redirect off;
+proxy_pass $frontend_backend;

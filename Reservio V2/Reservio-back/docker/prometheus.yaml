@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: reservio
+    scheme: https
+    tls_config:
+      ca_file: /certs/ca.crt
+      cert_file: /certs/tls.crt
+      key_file: /certs/tls.key
+    static_configs:
+      - targets: ['gateway:3000', 'identity:3000', 'catalogue:3000', 'partners:3000', 'reservations:3000', 'payments:3000', 'notifications:3000']

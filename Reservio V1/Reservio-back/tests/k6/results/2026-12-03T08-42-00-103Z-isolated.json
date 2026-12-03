@@ -1,0 +1,375 @@
+{
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 5524.1045
+  },
+  "metrics": {
+    "http_req_connecting": {
+      "values": {
+        "max": 2.4011,
+        "avg": 0.19215625,
+        "min": 0,
+        "med": 0,
+        "p(95)": 1.1053250000000001,
+        "p(99)": 2.1419449999999993
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 5,
+        "rate": 0.9051240793869848
+      }
+    },
+    "data_sent": {
+      "values": {
+        "count": 1577,
+        "rate": 285.476134638655
+      },
+      "type": "counter",
+      "contains": "data"
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 1097.8443,
+        "min": 1087.6527,
+        "med": 1102.8557,
+        "p(95)": 1105.8013799999999,
+        "p(99)": 1106.2525959999998,
+        "max": 1106.3654
+      }
+    },
+    "keyword_ms": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 23.637240000000002,
+        "min": 17.5235,
+        "med": 20.6757,
+        "p(95)": 33.599239999999995,
+        "p(99)": 35.488327999999996,
+        "max": 35.9606
+      },
+      "thresholds": {
+        "p(95)<500": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 8.0731,
+        "med": 20.27415,
+        "p(95)": 37.203649999999996,
+        "p(99)": 40.18697,
+        "max": 40.9328,
+        "avg": 21.197462500000004
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0,
+        "p(95)": 1.1053250000000001,
+        "p(99)": 2.1419449999999993,
+        "max": 2.4011,
+        "avg": 0.19215625,
+        "min": 0
+      }
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 1591669,
+        "rate": 288131.5876627605
+      }
+    },
+    "keyword_zone_ms": {
+      "values": {
+        "avg": 15.792419999999998,
+        "min": 8.0731,
+        "med": 15.5976,
+        "p(95)": 21.4634,
+        "p(99)": 21.60876,
+        "max": 21.6451
+      },
+      "thresholds": {
+        "p(95)<500": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "passes": 75,
+        "fails": 0,
+        "rate": 1
+      },
+      "thresholds": {
+        "rate==1": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 37.203649999999996,
+        "p(99)": 40.18697,
+        "max": 40.9328,
+        "avg": 21.197462500000004,
+        "min": 8.0731,
+        "med": 20.27415
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0
+      }
+    },
+    "http_req_waiting": {
+      "values": {
+        "p(95)": 25.85615,
+        "p(99)": 28.98707,
+        "max": 29.7698,
+        "avg": 18.6698,
+        "min": 7.1412,
+        "med": 18.69805
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "catalogue_ms": {
+      "contains": "time",
+      "values": {
+        "avg": 22.44826,
+        "min": 15.4226,
+        "med": 16.9341,
+        "p(95)": 37.226299999999995,
+        "p(99)": 40.191500000000005,
+        "max": 40.9328
+      },
+      "thresholds": {
+        "p(95)<500": {
+          "ok": true
+        }
+      },
+      "type": "trend"
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "fails": 16,
+        "rate": 0,
+        "passes": 0
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 16,
+        "rate": 2.8963970540383515
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(99)": 0.8507649999999995,
+        "max": 1.0009,
+        "avg": 0.06255625,
+        "min": 0,
+        "med": 0,
+        "p(95)": 0.250225
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 2.4651062500000003,
+        "min": 0,
+        "med": 0,
+        "p(95)": 14.519300000000001,
+        "p(99)": 21.984019999999994,
+        "max": 23.8502
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    }
+  },
+  "setup_data": {
+    "keyword": "Restaurant",
+    "zone": "Paris"
+  },
+  "root_group": {
+    "groups": [],
+    "checks": [
+      {
+        "fails": 0,
+        "name": "catalogue : HTTP 200",
+        "path": "::catalogue : HTTP 200",
+        "id": "82f47c06fe09cf0bb66a0cb77dda1b18",
+        "passes": 5
+      },
+      {
+        "fails": 0,
+        "name": "catalogue : liste JSON",
+        "path": "::catalogue : liste JSON",
+        "id": "520a3c06c73ad5805867ffc1b456e44c",
+        "passes": 5
+      },
+      {
+        "name": "catalogue : offres actives",
+        "path": "::catalogue : offres actives",
+        "id": "70a3218139f0de5ea22f0d1dad4d8660",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "name": "catalogue : mot-clé respecté",
+        "path": "::catalogue : mot-clé respecté",
+        "id": "bfd61e6daf5b0816cc2ea33c059a8981",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "name": "catalogue : ville respectée",
+        "path": "::catalogue : ville respectée",
+        "id": "18c685cedab8b7355d43adedb823d6a1",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "path": "::keyword : HTTP 200",
+        "id": "a0d56e0f07fffa0bf6ae22aabd76535f",
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword : HTTP 200"
+      },
+      {
+        "id": "7a54e98e97a2b430afc3655c7af69bef",
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword : liste JSON",
+        "path": "::keyword : liste JSON"
+      },
+      {
+        "fails": 0,
+        "name": "keyword : offres actives",
+        "path": "::keyword : offres actives",
+        "id": "0d770a06be111a3598477fce788581b1",
+        "passes": 5
+      },
+      {
+        "path": "::keyword : mot-clé respecté",
+        "id": "8b70b1e0fd5f7cf2d4cbf10bf790509a",
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword : mot-clé respecté"
+      },
+      {
+        "name": "keyword : ville respectée",
+        "path": "::keyword : ville respectée",
+        "id": "ab70f9b6110387603162961da2891ed0",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "name": "keyword_zone : HTTP 200",
+        "path": "::keyword_zone : HTTP 200",
+        "id": "7405b134bbd17897abe2754626c82fae",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "id": "33cd088c5c53a847f449de82118b7769",
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword_zone : liste JSON",
+        "path": "::keyword_zone : liste JSON"
+      },
+      {
+        "name": "keyword_zone : offres actives",
+        "path": "::keyword_zone : offres actives",
+        "id": "9f433d9ac5df2b9dcc0a20a0cca22ea0",
+        "passes": 5,
+        "fails": 0
+      },
+      {
+        "path": "::keyword_zone : mot-clé respecté",
+        "id": "f0c4beefea2b397efd721ef2b0bc0549",
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword_zone : mot-clé respecté"
+      },
+      {
+        "id": "3f582b34da55db1be68bb19903218718",
+        "passes": 5,
+        "fails": 0,
+        "name": "keyword_zone : ville respectée",
+        "path": "::keyword_zone : ville respectée"
+      }
+    ],
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "options": {
+    "noColor": true,
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "p(95)",
+      "p(99)",
+      "max"
+    ],
+    "summaryTimeUnit": ""
+  }
+}

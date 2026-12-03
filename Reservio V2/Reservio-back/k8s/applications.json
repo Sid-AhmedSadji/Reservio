@@ -1,0 +1,1476 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "reservio"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "reservio-config",
+        "namespace": "reservio"
+      },
+      "data": {
+        "NODE_ENV": "production",
+        "PORT": "3000",
+        "TLS_DIR": "/certs",
+        "KAFKA_BROKERS": "kafka:9092,kafka2:9092,kafka3:9092",
+        "KAFKA_TLS_CA": "/certs/ca.crt",
+        "KAFKA_TLS_CERT": "/certs/tls.crt",
+        "KAFKA_TLS_KEY": "/certs/tls.key",
+        "OIDC_ISSUER": "https://reservio.example.invalid/identity/realms/reservio",
+        "OIDC_PUBLIC_URL": "https://reservio.example.invalid/identity",
+        "OIDC_JWKS_URL": "https://keycloak:8443/identity/realms/reservio/protocol/openid-connect/certs",
+        "KEYCLOAK_INTERNAL_URL": "https://keycloak:8443/identity",
+        "TEMPORAL_ADDRESS": "temporal:7233",
+        "REDIS_URL": "redis://redis:6379",
+        "ELASTICSEARCH_URL": "http://elasticsearch:9200",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "http://otel-collector:4318",
+        "IDENTITY_URL": "https://identity:3000",
+        "PARTNERS_URL": "https://partners:3000",
+        "CATALOGUE_URL": "https://catalogue:3000",
+        "RESERVATIONS_URL": "https://reservations:3000",
+        "PAYMENTS_URL": "https://payments:3000",
+        "NOTIFICATIONS_URL": "https://notifications:3000"
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "gateway",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "replicas": 3,
+        "selector": {
+          "matchLabels": {
+            "app": "gateway",
+            "system": "reservio"
+          }
+        },
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "gateway",
+              "system": "reservio"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "terminationGracePeriodSeconds": 30,
+            "topologySpreadConstraints": [
+              {
+                "maxSkew": 1,
+                "topologyKey": "kubernetes.io/hostname",
+                "whenUnsatisfiable": "ScheduleAnyway",
+                "labelSelector": {
+                  "matchLabels": {
+                    "app": "gateway",
+                    "system": "reservio"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "fsGroup": 1000
+            },
+            "containers": [
+              {
+                "name": "gateway",
+                "image": "registry.example.invalid/reservio/gateway:v2",
+                "ports": [
+                  {
+                    "containerPort": 3000,
+                    "name": "https"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVICE_NAME",
+                    "value": "gateway"
+                  }
+                ],
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "reservio-config"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "reservio-gateway-env"
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "256Mi"
+                  }
+                },
+                "startupProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://gateway:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10,
+                  "failureThreshold": 30
+                },
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://gateway:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://gateway:3000/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "volumeMounts": [
+                  {
+                    "name": "tls",
+                    "mountPath": "/certs",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tls",
+                "secret": {
+                  "secretName": "reservio-gateway-tls",
+                  "defaultMode": 288
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "gateway",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "gateway",
+          "system": "reservio"
+        },
+        "ports": [
+          {
+            "name": "https",
+            "port": 3000,
+            "targetPort": "https"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "gateway",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "maxUnavailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "gateway",
+            "system": "reservio"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "identity",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "replicas": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "identity",
+            "system": "reservio"
+          }
+        },
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "identity",
+              "system": "reservio"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "terminationGracePeriodSeconds": 30,
+            "topologySpreadConstraints": [
+              {
+                "maxSkew": 1,
+                "topologyKey": "kubernetes.io/hostname",
+                "whenUnsatisfiable": "ScheduleAnyway",
+                "labelSelector": {
+                  "matchLabels": {
+                    "app": "identity",
+                    "system": "reservio"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "fsGroup": 1000
+            },
+            "containers": [
+              {
+                "name": "identity",
+                "image": "registry.example.invalid/reservio/identity:v2",
+                "ports": [
+                  {
+                    "containerPort": 3000,
+                    "name": "https"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVICE_NAME",
+                    "value": "identity"
+                  }
+                ],
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "reservio-config"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "reservio-identity-env"
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "256Mi"
+                  }
+                },
+                "startupProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://identity:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10,
+                  "failureThreshold": 30
+                },
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://identity:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://identity:3000/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "volumeMounts": [
+                  {
+                    "name": "tls",
+                    "mountPath": "/certs",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tls",
+                "secret": {
+                  "secretName": "reservio-identity-tls",
+                  "defaultMode": 288
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "identity",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "identity",
+          "system": "reservio"
+        },
+        "ports": [
+          {
+            "name": "https",
+            "port": 3000,
+            "targetPort": "https"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "identity",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "maxUnavailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "identity",
+            "system": "reservio"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "partners",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "replicas": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "partners",
+            "system": "reservio"
+          }
+        },
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "partners",
+              "system": "reservio"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "terminationGracePeriodSeconds": 30,
+            "topologySpreadConstraints": [
+              {
+                "maxSkew": 1,
+                "topologyKey": "kubernetes.io/hostname",
+                "whenUnsatisfiable": "ScheduleAnyway",
+                "labelSelector": {
+                  "matchLabels": {
+                    "app": "partners",
+                    "system": "reservio"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "fsGroup": 1000
+            },
+            "containers": [
+              {
+                "name": "partners",
+                "image": "registry.example.invalid/reservio/partners:v2",
+                "ports": [
+                  {
+                    "containerPort": 3000,
+                    "name": "https"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVICE_NAME",
+                    "value": "partners"
+                  }
+                ],
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "reservio-config"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "reservio-partners-env"
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "256Mi"
+                  }
+                },
+                "startupProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://partners:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10,
+                  "failureThreshold": 30
+                },
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://partners:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://partners:3000/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "volumeMounts": [
+                  {
+                    "name": "tls",
+                    "mountPath": "/certs",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tls",
+                "secret": {
+                  "secretName": "reservio-partners-tls",
+                  "defaultMode": 288
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "partners",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "partners",
+          "system": "reservio"
+        },
+        "ports": [
+          {
+            "name": "https",
+            "port": 3000,
+            "targetPort": "https"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "partners",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "maxUnavailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "partners",
+            "system": "reservio"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "catalogue",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "replicas": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "catalogue",
+            "system": "reservio"
+          }
+        },
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "catalogue",
+              "system": "reservio"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "terminationGracePeriodSeconds": 30,
+            "topologySpreadConstraints": [
+              {
+                "maxSkew": 1,
+                "topologyKey": "kubernetes.io/hostname",
+                "whenUnsatisfiable": "ScheduleAnyway",
+                "labelSelector": {
+                  "matchLabels": {
+                    "app": "catalogue",
+                    "system": "reservio"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "fsGroup": 1000
+            },
+            "containers": [
+              {
+                "name": "catalogue",
+                "image": "registry.example.invalid/reservio/catalogue:v2",
+                "ports": [
+                  {
+                    "containerPort": 3000,
+                    "name": "https"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVICE_NAME",
+                    "value": "catalogue"
+                  }
+                ],
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "reservio-config"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "reservio-catalogue-env"
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "256Mi"
+                  }
+                },
+                "startupProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://catalogue:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10,
+                  "failureThreshold": 30
+                },
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://catalogue:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://catalogue:3000/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "volumeMounts": [
+                  {
+                    "name": "tls",
+                    "mountPath": "/certs",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tls",
+                "secret": {
+                  "secretName": "reservio-catalogue-tls",
+                  "defaultMode": 288
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "catalogue",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "catalogue",
+          "system": "reservio"
+        },
+        "ports": [
+          {
+            "name": "https",
+            "port": 3000,
+            "targetPort": "https"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "catalogue",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "maxUnavailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "catalogue",
+            "system": "reservio"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "reservations",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "replicas": 3,
+        "selector": {
+          "matchLabels": {
+            "app": "reservations",
+            "system": "reservio"
+          }
+        },
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "reservations",
+              "system": "reservio"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "terminationGracePeriodSeconds": 30,
+            "topologySpreadConstraints": [
+              {
+                "maxSkew": 1,
+                "topologyKey": "kubernetes.io/hostname",
+                "whenUnsatisfiable": "ScheduleAnyway",
+                "labelSelector": {
+                  "matchLabels": {
+                    "app": "reservations",
+                    "system": "reservio"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "fsGroup": 1000
+            },
+            "containers": [
+              {
+                "name": "reservations",
+                "image": "registry.example.invalid/reservio/reservations:v2",
+                "ports": [
+                  {
+                    "containerPort": 3000,
+                    "name": "https"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVICE_NAME",
+                    "value": "reservations"
+                  }
+                ],
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "reservio-config"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "reservio-reservations-env"
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "384Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "768Mi"
+                  }
+                },
+                "startupProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://reservations:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10,
+                  "failureThreshold": 30
+                },
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://reservations:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://reservations:3000/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "volumeMounts": [
+                  {
+                    "name": "tls",
+                    "mountPath": "/certs",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tls",
+                "secret": {
+                  "secretName": "reservio-reservations-tls",
+                  "defaultMode": 288
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "reservations",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "reservations",
+          "system": "reservio"
+        },
+        "ports": [
+          {
+            "name": "https",
+            "port": 3000,
+            "targetPort": "https"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "reservations",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "maxUnavailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "reservations",
+            "system": "reservio"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "payments",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "replicas": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "payments",
+            "system": "reservio"
+          }
+        },
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "payments",
+              "system": "reservio"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "terminationGracePeriodSeconds": 30,
+            "topologySpreadConstraints": [
+              {
+                "maxSkew": 1,
+                "topologyKey": "kubernetes.io/hostname",
+                "whenUnsatisfiable": "ScheduleAnyway",
+                "labelSelector": {
+                  "matchLabels": {
+                    "app": "payments",
+                    "system": "reservio"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "fsGroup": 1000
+            },
+            "containers": [
+              {
+                "name": "payments",
+                "image": "registry.example.invalid/reservio/payments:v2",
+                "ports": [
+                  {
+                    "containerPort": 3000,
+                    "name": "https"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVICE_NAME",
+                    "value": "payments"
+                  }
+                ],
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "reservio-config"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "reservio-payments-env"
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "256Mi"
+                  }
+                },
+                "startupProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://payments:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10,
+                  "failureThreshold": 30
+                },
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://payments:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://payments:3000/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "volumeMounts": [
+                  {
+                    "name": "tls",
+                    "mountPath": "/certs",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tls",
+                "secret": {
+                  "secretName": "reservio-payments-tls",
+                  "defaultMode": 288
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "payments",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "payments",
+          "system": "reservio"
+        },
+        "ports": [
+          {
+            "name": "https",
+            "port": 3000,
+            "targetPort": "https"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "payments",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "maxUnavailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "payments",
+            "system": "reservio"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "notifications",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "replicas": 2,
+        "selector": {
+          "matchLabels": {
+            "app": "notifications",
+            "system": "reservio"
+          }
+        },
+        "strategy": {
+          "type": "RollingUpdate",
+          "rollingUpdate": {
+            "maxUnavailable": 0,
+            "maxSurge": 1
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "notifications",
+              "system": "reservio"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "terminationGracePeriodSeconds": 30,
+            "topologySpreadConstraints": [
+              {
+                "maxSkew": 1,
+                "topologyKey": "kubernetes.io/hostname",
+                "whenUnsatisfiable": "ScheduleAnyway",
+                "labelSelector": {
+                  "matchLabels": {
+                    "app": "notifications",
+                    "system": "reservio"
+                  }
+                }
+              }
+            ],
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 1000,
+              "runAsGroup": 1000,
+              "fsGroup": 1000
+            },
+            "containers": [
+              {
+                "name": "notifications",
+                "image": "registry.example.invalid/reservio/notifications:v2",
+                "ports": [
+                  {
+                    "containerPort": 3000,
+                    "name": "https"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "SERVICE_NAME",
+                    "value": "notifications"
+                  }
+                ],
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "reservio-config"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "reservio-notifications-env"
+                    }
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "256Mi"
+                  }
+                },
+                "startupProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://notifications:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10,
+                  "failureThreshold": 30
+                },
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://notifications:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "node",
+                      "-e",
+                      "require('./event/shared/tls').tlsFetch('https://notifications:3000/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+                    ]
+                  },
+                  "timeoutSeconds": 5,
+                  "periodSeconds": 10
+                },
+                "volumeMounts": [
+                  {
+                    "name": "tls",
+                    "mountPath": "/certs",
+                    "readOnly": true
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "tls",
+                "secret": {
+                  "secretName": "reservio-notifications-tls",
+                  "defaultMode": 288
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "notifications",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "notifications",
+          "system": "reservio"
+        },
+        "ports": [
+          {
+            "name": "https",
+            "port": 3000,
+            "targetPort": "https"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "policy/v1",
+      "kind": "PodDisruptionBudget",
+      "metadata": {
+        "name": "notifications",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "maxUnavailable": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "notifications",
+            "system": "reservio"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "autoscaling/v2",
+      "kind": "HorizontalPodAutoscaler",
+      "metadata": {
+        "name": "catalogue",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "scaleTargetRef": {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "name": "catalogue"
+        },
+        "minReplicas": 2,
+        "maxReplicas": 20,
+        "metrics": [
+          {
+            "type": "Resource",
+            "resource": {
+              "name": "cpu",
+              "target": {
+                "type": "Utilization",
+                "averageUtilization": 65
+              }
+            }
+          }
+        ],
+        "behavior": {
+          "scaleDown": {
+            "stabilizationWindowSeconds": 300
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "private-applications",
+        "namespace": "reservio"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "system": "reservio"
+          }
+        },
+        "policyTypes": [
+          "Ingress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "podSelector": {
+                  "matchLabels": {
+                    "system": "reservio"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 3000
+              }
+            ]
+          },
+          {
+            "from": [
+              {
+                "namespaceSelector": {
+                  "matchLabels": {
+                    "kubernetes.io/metadata.name": "monitoring"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 3000
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

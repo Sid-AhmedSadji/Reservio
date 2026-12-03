@@ -1,0 +1,5 @@
+# Explicit local administration override. Do not use on a public server.
+services:
+  grafana:
+    ports: ['127.0.0.1:3300:3000']
+    networks: [private, edge]

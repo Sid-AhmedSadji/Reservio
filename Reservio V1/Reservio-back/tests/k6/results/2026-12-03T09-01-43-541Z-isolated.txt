@@ -1,0 +1,25 @@
+
+RÉSERVIO · RAPPORT DE PERFORMANCE
+==========================================================================
+TEST RÉUSSI
+Les réponses sont valides et tous les objectifs sont respectés.
+Test isolé · 1 000 offres fictives | 5,4 s
+
+Requêtes HTTP          16
+Débit                  3,0 req/s
+Erreurs HTTP           0,0 %
+Servies par Redis      0,0 %
+Vérifications valides  100,0 %
+
+TEMPS DE RÉPONSE — objectif : 95 % des réponses en moins de 500 ms
+Requête                Moyenne  95 % sous  Maximum  Bilan
+--------------------------------------------------------------------------
+Catalogue complet      12,7 ms    18,5 ms  18,8 ms  OK   
+Recherche par mot-clé  16,5 ms    25,4 ms  26,9 ms  OK   
+Recherche + ville      16,1 ms    21,6 ms  22,2 ms  OK   
+
+« 95 % sous » = p95 : 95 % des réponses sont plus rapides que ce temps.
+Redis : part des réponses en cache ; 0 % peut aussi indiquer un cache désactivé.
+
+Test court : résultat indicatif. Utiliser la montée en charge pour comparer.
+Durées HTTP (API + base/cache), hors affichage du navigateur.

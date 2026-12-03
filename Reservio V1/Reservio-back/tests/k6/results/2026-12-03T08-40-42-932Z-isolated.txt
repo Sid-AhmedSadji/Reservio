@@ -1,0 +1,10 @@
+R?servio ? dur?es HTTP en millisecondes
+Profil : smoke
+Requ?te | moyenne | m?diane | p95 | p99 | maximum
+catalogue | 12.84 | 12.64 | 15.23 | 15.57 | 15.65
+keyword | 15.10 | 12.26 | 21.49 | 21.87 | 21.96
+keyword_zone | 13.76 | 13.63 | 18.76 | 19.74 | 19.98
+Requ?tes : 16
+D?bit : 3.00 requ?tes/s
+Erreurs HTTP : 0.00 %
+Tous les seuils sont respect?s.

@@ -1,0 +1,148 @@
+name: reservio-v2
+
+x-app: &app
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 25s
+  environment: &environment
+    PORT: 3000
+    INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?Exécuter npm run setup}
+    IDENTITY_URL: http://identity:3000
+    CATALOGUE_URL: http://catalogue:3000
+    RESERVATIONS_URL: http://reservations:3000
+    PAYMENTS_URL: http://payments:3000
+    NOTIFICATIONS_URL: http://notifications:3000
+  depends_on:
+    mongo:
+      condition: service_healthy
+
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Exécuter npm run setup}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?Exécuter npm run setup}
+      CATALOGUE_DB_PASSWORD: ${CATALOGUE_DB_PASSWORD:?Exécuter npm run setup}
+      RESERVATIONS_DB_PASSWORD: ${RESERVATIONS_DB_PASSWORD:?Exécuter npm run setup}
+      PAYMENTS_DB_PASSWORD: ${PAYMENTS_DB_PASSWORD:?Exécuter npm run setup}
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?Exécuter npm run setup}
+    volumes:
+      - mongo-data:/data/db
+      - ./docker/mongo-init.js:/docker-entrypoint-initdb.d/10-services.js:ro
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: [redis-server, --maxmemory, 128mb, --maxmemory-policy, allkeys-lfu, --save, "", --appendonly, "no"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  identity:
+    <<: *app
+    build:
+      context: .
+      args:
+        SERVICE: identity
+    environment:
+      <<: *environment
+      MONGODB_URI: mongodb://identity:${IDENTITY_DB_PASSWORD}@mongo:27017/reservio_v2_identity?authSource=reservio_v2_identity
+      MONGODB_DB_NAME: reservio_v2_identity
+      ADMIN_SETUP_TOKEN: ${ADMIN_SETUP_TOKEN:?Exécuter npm run setup}
+
+  catalogue:
+    <<: *app
+    build:
+      context: .
+      args:
+        SERVICE: catalogue
+    environment:
+      <<: *environment
+      MONGODB_URI: mongodb://catalogue:${CATALOGUE_DB_PASSWORD}@mongo:27017/reservio_v2_catalogue?authSource=reservio_v2_catalogue
+      MONGODB_DB_NAME: reservio_v2_catalogue
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  reservations:
+    <<: *app
+    build:
+      context: .
+      args:
+        SERVICE: reservations
+    environment:
+      <<: *environment
+      MONGODB_URI: mongodb://reservations:${RESERVATIONS_DB_PASSWORD}@mongo:27017/reservio_v2_reservations?authSource=reservio_v2_reservations
+      MONGODB_DB_NAME: reservio_v2_reservations
+
+  payments:
+    <<: *app
+    build:
+      context: .
+      args:
+        SERVICE: payments
+    environment:
+      <<: *environment
+      MONGODB_URI: mongodb://payments:${PAYMENTS_DB_PASSWORD}@mongo:27017/reservio_v2_payments?authSource=reservio_v2_payments
+      MONGODB_DB_NAME: reservio_v2_payments
+
+  notifications:
+    <<: *app
+    build:
+      context: .
+      args:
+        SERVICE: notifications
+    environment:
+      <<: *environment
+      MONGODB_URI: mongodb://notifications:${NOTIFICATIONS_DB_PASSWORD}@mongo:27017/reservio_v2_notifications?authSource=reservio_v2_notifications
+      MONGODB_DB_NAME: reservio_v2_notifications
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+
+  gateway:
+    <<: *app
+    build:
+      context: .
+      args:
+        SERVICE: gateway
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-3000}:3000"
+    depends_on:
+      identity:
+        condition: service_healthy
+      catalogue:
+        condition: service_healthy
+      reservations:
+        condition: service_healthy
+      payments:
+        condition: service_healthy
+      notifications:
+        condition: service_healthy
+
+  frontend:
+    build: ../Reservio-front
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+volumes:
+  mongo-data:

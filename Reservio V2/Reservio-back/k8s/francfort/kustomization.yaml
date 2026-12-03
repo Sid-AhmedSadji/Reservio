@@ -1,0 +1,10 @@
+resources:
+  - ../applications.json
+patches:
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: add
+        path: /spec/template/spec/nodeSelector
+        value:
+          topology.kubernetes.io/region: francfort

@@ -1,0 +1,23 @@
+name: Reservio V2 checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm ci && npm test && npm audit --omit=dev --audit-level=high
+        working-directory: Reservio V2/Reservio-back
+      - run: npm ci && npm test && npm run build
+        working-directory: Reservio V2/Reservio-front
+      - run: docker build -f docker/Event.Dockerfile -t reservio-v2-ci .
+        working-directory: Reservio V2/Reservio-back
+      - uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: reservio-v2-ci
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL

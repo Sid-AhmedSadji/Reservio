@@ -1,0 +1,42 @@
+services:
+  gateway:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318' }
+  identity:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318' }
+  catalogue:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318' }
+  partners:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318' }
+  reservations:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318' }
+  payments:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318' }
+  notifications:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel-collector:4318' }
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.123.0
+    command: ['--config=/etc/otel/config.yaml']
+    volumes: ['./docker/otel-collector.yaml:/etc/otel/config.yaml:ro']
+    networks: [private]
+    mem_limit: 192m
+  prometheus:
+    image: prom/prometheus:v3.3.0
+    volumes:
+      - ./docker/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ./.certs/monitoring:/certs:ro
+      - prometheus:/prometheus
+    networks: [private]
+    mem_limit: 192m
+  grafana:
+    image: grafana/grafana:12.0.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: '${GRAFANA_ADMIN_PASSWORD:?Run setup-events.js}'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - ./docker/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/default.yaml:ro
+      - grafana:/var/lib/grafana
+    networks: [private]
+    mem_limit: 192m
+volumes:
+  prometheus: {}
+  grafana: {}

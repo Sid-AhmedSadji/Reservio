@@ -1,0 +1,57 @@
+{
+  "name": "reservio-microservices",
+  "version": "2.0.0",
+  "description": "Reservio V2: microservices, Kafka, Temporal, OIDC et Docker",
+  "main": "event/start.js",
+  "scripts": {
+    "start": "node event/start.js",
+    "start:identity": "node services/identity/server.js",
+    "start:catalogue": "node services/catalogue/server.js",
+    "start:reservations": "node services/reservations/server.js",
+    "start:payments": "node services/payments/server.js",
+    "start:notifications": "node services/notifications/server.js",
+    "test": "node --test tests/*.test.js",
+    "test:integration": "node --test tests/microservices.test.js",
+    "setup": "node scripts/setup-events.js",
+    "docker:up": "node scripts/setup-events.js && docker compose --profile setup run --rm certificates && docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "start:legacy": "node services/gateway/server.js",
+    "setup:legacy": "node scripts/setup.js",
+    "docker:certificates": "docker compose --profile setup run --rm certificates",
+    "test:events": "node scripts/test-events.js",
+    "test:failures": "node scripts/test-failures.js",
+    "generate:k8s": "node scripts/kubernetes.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@opentelemetry/exporter-trace-otlp-http": "^0.223.2",
+    "@opentelemetry/instrumentation-express": "^0.71.1",
+    "@opentelemetry/instrumentation-http": "^0.223.2",
+    "@opentelemetry/instrumentation-kafkajs": "^0.32.0",
+    "@opentelemetry/instrumentation-pg": "^0.76.0",
+    "@opentelemetry/instrumentation-undici": "^0.33.0",
+    "@opentelemetry/sdk-node": "^0.223.2",
+    "@temporalio/client": "^1.27.0",
+    "@temporalio/worker": "^1.27.0",
+    "@temporalio/workflow": "^1.27.0",
+    "express": "^5.3.0",
+    "jose": "^6.2.19",
+    "kafkajs": "^2.2.4",
+    "mongodb": "^7.9.1",
+    "nodemailer": "^10.6.3",
+    "pg": "^8.23.1",
+    "prom-client": "^15.1.3",
+    "redis": "^6.4.0",
+    "undici": "^6.29.1"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0"
+  }
+}

@@ -1,0 +1,10 @@
+Réservio — durées HTTP en millisecondes
+Profil : smoke
+Requête | moyenne | médiane | p95 | p99 | maximum
+catalogue | 22.45 | 16.93 | 37.23 | 40.19 | 40.93
+keyword | 23.64 | 20.68 | 33.60 | 35.49 | 35.96
+keyword_zone | 15.79 | 15.60 | 21.46 | 21.61 | 21.65
+Requêtes : 16
+Débit : 2.90 requêtes/s
+Erreurs HTTP : 0.00 %
+Tous les seuils sont respectés.

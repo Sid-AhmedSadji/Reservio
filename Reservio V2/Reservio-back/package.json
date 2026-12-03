@@ -28,7 +28,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@opentelemetry/exporter-trace-otlp-http": "^0.223.2",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.301.2",
     "@opentelemetry/instrumentation-express": "^0.71.1",
     "@opentelemetry/instrumentation-http": "^0.223.2",
     "@opentelemetry/instrumentation-kafkajs": "^0.32.0",

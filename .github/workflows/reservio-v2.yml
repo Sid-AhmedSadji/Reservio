@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -f services/${{ matrix.service }}/Dockerfile -t reservio-v2-ci .
         working-directory: Reservio V2/Reservio-back
-      - uses: aquasecurity/trivy-action@0.35.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: reservio-v2-ci
           format: table

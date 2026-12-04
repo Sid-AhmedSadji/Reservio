@@ -6,7 +6,7 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: npm ci && npm test && npm audit --omit=dev --audit-level=high
@@ -19,7 +19,7 @@ jobs:
       matrix:
         service: [gateway, identity, catalogue, partners, reservations, payments, notifications, kafka-init]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -f services/${{ matrix.service }}/Dockerfile -t reservio-v2-ci .
         working-directory: Reservio V2/Reservio-back
       - uses: aquasecurity/trivy-action@0.35.0

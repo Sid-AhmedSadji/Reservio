@@ -26,13 +26,11 @@ async function listen(app, cleanup = async () => {}) {
     app.use((req, res) => res.status(404).json({ message: 'Route introuvable.' }));
     app.use((error, req, res, next) => {
         if (res.headersSent) return next(error);
-        const status = error.status || (error.code === '23505' || error.code === 11000 ? 409 : 500);
+        const status = error.status || (error.code === 11000 ? 409 : 500);
         console.error(JSON.stringify({ event: 'request_error', correlationId: req.correlationId, status, message: error.message }));
         res.status(status).json({ message: status === 500 ? 'Une erreur interne est survenue.' : error.message });
     });
-    const server = process.env.TLS_DIR
-        ? require('node:https').createServer({ ...require('./tls').clientOptions(), requestCert: true, rejectUnauthorized: true }, app)
-        : require('node:http').createServer(app);
+    const server = require('node:http').createServer(app);
     server.listen(Number(process.env.PORT || 3000), '0.0.0.0', () => console.log(`${process.env.SERVICE_NAME} prêt`));
     let stopping = false;
     for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => {

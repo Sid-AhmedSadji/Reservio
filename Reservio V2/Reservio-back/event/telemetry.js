@@ -5,7 +5,6 @@ if (process.env.OTEL_EXPORTER_OTLP_ENDPOINT) {
         instrumentations: [
             new (require('@opentelemetry/instrumentation-http').HttpInstrumentation)(),
             new (require('@opentelemetry/instrumentation-express').ExpressInstrumentation)(),
-            new (require('@opentelemetry/instrumentation-pg').PgInstrumentation)(),
             new (require('@opentelemetry/instrumentation-kafkajs').KafkaJsInstrumentation)(),
             new (require('@opentelemetry/instrumentation-undici').UndiciInstrumentation)(),
         ] });

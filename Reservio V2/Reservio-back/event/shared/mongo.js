@@ -1,5 +1,5 @@
 const { MongoClient } = require('mongodb');
-const client = new MongoClient(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 3000, maxPoolSize: 10 });
+const client = new MongoClient(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000, maxPoolSize: 10 });
 let db;
 async function connect() { await client.connect(); db = client.db(process.env.MONGODB_DB_NAME); return db; }
 async function relay(collection, send) {

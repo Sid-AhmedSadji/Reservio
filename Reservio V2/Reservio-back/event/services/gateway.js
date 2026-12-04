@@ -41,7 +41,7 @@ async function main() {
                 const headers = { 'Content-Type': 'application/json', 'X-Request-Id': req.correlationId };
                 if (req.get('Authorization')) headers.Authorization = req.get('Authorization');
                 if (req.get('Idempotency-Key')) headers['Idempotency-Key'] = req.get('Idempotency-Key');
-                const response = await require('../shared/tls').tlsFetch(process.env[`${service.toUpperCase()}_URL`] + req.originalUrl, {
+                const response = await fetch(process.env[`${service.toUpperCase()}_URL`] + req.originalUrl, {
                     method: req.method, headers, signal,
                     body: ['GET', 'HEAD'].includes(req.method) ? undefined : JSON.stringify(req.body || {}),
                 });

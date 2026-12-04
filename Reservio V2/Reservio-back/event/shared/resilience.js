@@ -1,5 +1,4 @@
 const { setTimeout: delay } = require('node:timers/promises');
-const { tlsFetch } = require('./tls');
 
 class Dependency {
     constructor({ limit = 16, threshold = 5, cooldown = 10000, timeout = 3000, retries = 2, pause = delay, now = Date.now } = {}) {
@@ -32,7 +31,7 @@ async function jsonFetch(url, options = {}) {
     const key = new URL(url).origin;
     if (!dependencies.has(key)) dependencies.set(key, new Dependency());
     return dependencies.get(key).run(async signal => {
-        const response = await tlsFetch(url, { ...options, signal });
+        const response = await fetch(url, { ...options, signal });
         const body = await response.text();
         const data = body ? JSON.parse(body) : null;
         if (!response.ok) throw Object.assign(new Error(data?.message || data?.error_description || `Service distant : ${response.status}`), { status: response.status });

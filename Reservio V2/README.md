@@ -7,7 +7,7 @@ cd Reservio-back
 npm run docker:up
 ```
 
-Ouvrir **https://localhost:8443** et accepter le certificat de développement pour cette adresse. Se connecter avec `RESERVIO_ADMIN_EMAIL` et `RESERVIO_ADMIN_PASSWORD` du fichier local `Reservio-back/.env`. Ces valeurs ne sont pas publiées dans le dépôt. Docker Desktop avec conteneurs Linux et Node.js 22 sont nécessaires ; prévoir environ 8 Go de mémoire disponibles pour Docker.
+Ouvrir **http://localhost:8080**. Se connecter avec `RESERVIO_ADMIN_EMAIL` et `RESERVIO_ADMIN_PASSWORD` du fichier local `Reservio-back/.env`. Ces valeurs ne sont pas publiées dans le dépôt. Docker Desktop avec conteneurs Linux et Node.js 22 sont nécessaires ; prévoir environ 8 Go de mémoire disponibles pour Docker.
 
 - [Installation, commandes et tests](Reservio-back/README.md)
 - [ADR-003](../ADR/ADR-003%20Architecture%20microservices.md)

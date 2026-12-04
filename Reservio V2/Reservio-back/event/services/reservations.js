@@ -1,5 +1,5 @@
 const { randomBytes } = require('node:crypto');
-const sql = require('../shared/sql');
+const store = require('../shared/store');
 const { appFor, listen, fail } = require('../shared/http');
 const { authenticate, roles, owns, call } = require('../shared/auth');
 const { connectBus } = require('../shared/bus');
@@ -9,11 +9,10 @@ const { startSagaWorker } = require('../saga/worker');
 const id = () => randomBytes(12).toString('hex');
 
 async function main() {
-    await sql.initialize();
-    const app = appFor('reservations', () => sql.pool.query('SELECT 1'));
+    await store.initialize();
+    const app = appFor('reservations', store.ping);
     app.get('/internal/occupied/:id', async (req, res) => {
-        const rows = await sql.pool.query("SELECT d.data FROM occupied_slots o JOIN documents d ON d.kind='reservation' AND d.id=o.reservation_id WHERE d.data->>'catalogueId'=$1", [req.params.id]);
-        res.json(rows.rows.map(({ data }) => ({ creneauId: data.creneauId })));
+        res.json(await store.occupied(req.params.id));
     });
     app.use('/API/V1', authenticate);
     app.post('/API/V1/reservation', roles('partenaire', 'usager'), async (req, res) => {
@@ -36,65 +35,65 @@ async function main() {
             dateDebut: slot.debut, dateFin: slot.fin, nombrePersonnes: 1, montant: Math.round(offer.prix * 100),
             status: 'en_attente', sagaState: 'WAIT_PAYMENT', createdAt: now.toISOString(), expiresAt: new Date(+now + 900000).toISOString(), bookingKey: `${offer._id}:${slot._id}` };
         if (typeof booking.nom !== 'string' || !booking.nom.trim() || !Number.isSafeInteger(booking.montant) || booking.montant <= 0) fail(400, 'Nom et montant valides obligatoires.');
-        await sql.transaction(async tx => {
-            await tx.query('INSERT INTO occupied_slots(slot_key,reservation_id) VALUES($1,$2)', [booking.bookingKey, reservationId]);
-            await sql.put(tx, 'reservation', booking);
-            await sql.put(tx, 'saga', { _id: reservationId, state: 'WAIT_PAYMENT', deadlineAt: booking.expiresAt, history: [{ state: 'WAIT_PAYMENT', at: now.toISOString() }] });
-            await sql.emit(tx, message('ReservationDemandee', reservationId, { reservationId, catalogueId: offer._id }));
+        await store.transaction(async tx => {
+            await store.occupy(tx, booking);
+            await store.put(tx, 'reservation', booking);
+            await store.put(tx, 'saga', { _id: reservationId, state: 'WAIT_PAYMENT', deadlineAt: booking.expiresAt, history: [{ state: 'WAIT_PAYMENT', at: now.toISOString() }] });
+            await store.emit(tx, message('ReservationDemandee', reservationId, { reservationId, catalogueId: offer._id }));
         });
         res.status(201).json(booking);
     });
-    app.get('/API/V1/reservation', async (req, res) => res.json((await sql.all('reservation')).filter(b => !b.hidden && owns(req.utilisateur, b))));
+    app.get('/API/V1/reservation', async (req, res) => res.json((await store.all('reservation')).filter(b => !b.hidden && owns(req.utilisateur, b))));
     app.get('/API/V1/reservation/:id', async (req, res) => {
-        const booking = await sql.get(sql.pool, 'reservation', req.params.id);
+        const booking = await store.get(null, 'reservation', req.params.id);
         if (!booking || booking.hidden || !owns(req.utilisateur, booking)) fail(404, 'Réservation introuvable.'); res.json(booking);
     });
     app.get('/API/V1/reservation/:id/saga', async (req, res) => {
-        const booking = await sql.get(sql.pool, 'reservation', req.params.id);
+        const booking = await store.get(null, 'reservation', req.params.id);
         if (!booking || !owns(req.utilisateur, booking)) fail(404, 'Réservation introuvable.');
-        const saga = await sql.get(sql.pool, 'saga', req.params.id); res.json({ ...saga, reservation: booking });
+        const saga = await store.get(null, 'saga', req.params.id); res.json({ ...saga, reservation: booking });
     });
     app.post('/API/V1/paiement', async (req, res) => {
-        const saga = await sql.transaction(async tx => {
-            const saga = await sql.get(tx, 'saga', req.body.reservationId, true);
-            const b = await sql.get(tx, 'reservation', req.body.reservationId, true);
+        const saga = await store.transaction(async tx => {
+            const saga = await store.get(tx, 'saga', req.body.reservationId, true);
+            const b = await store.get(tx, 'reservation', req.body.reservationId, true);
             if (!b || !owns(req.utilisateur, b)) fail(404, 'Réservation introuvable.');
             if (req.body.montant !== b.montant || !['accepte', 'refuse', 'indisponible'].includes(req.body.scenario || 'accepte')) fail(400, 'Montant ou scénario invalide.');
             if (['CANCELLED', 'EXPIRED'].includes(saga.state)) fail(409, 'Réservation annulée ou expirée.');
             if (saga.state === 'WAIT_PAYMENT' && Date.now() >= Date.parse(saga.deadlineAt)) fail(410, 'Réservation expirée.');
             if (saga.paymentRequested && saga.paymentScenario !== (req.body.scenario || 'accepte')) fail(409, 'Une demande de paiement existe déjà.');
             saga.paymentRequested = true; saga.paymentScenario = req.body.scenario || 'accepte';
-            await sql.put(tx, 'saga', saga); return saga;
+            await store.put(tx, 'saga', saga); return saga;
         });
         res.status(202).json({ _id: saga._id, sagaId: saga._id, reservationId: saga._id, statut: 'en_attente', montant: req.body.montant });
     });
     app.patch('/API/V1/reservation/:id', roles('partenaire', 'admin'), async (req, res) => {
-        const booking = await sql.transaction(async tx => {
-            const saga = await sql.get(tx, 'saga', req.params.id, true);
-            const b = await sql.get(tx, 'reservation', req.params.id, true);
+        const booking = await store.transaction(async tx => {
+            const saga = await store.get(tx, 'saga', req.params.id, true);
+            const b = await store.get(tx, 'reservation', req.params.id, true);
             if (!b || !owns(req.utilisateur, b)) fail(404, 'Réservation introuvable.');
             if (req.body.status && req.body.status !== b.status && req.body.status !== 'annulee') fail(400, 'La confirmation est pilotée par la saga.');
-            if (req.body.status === 'annulee') { saga.cancelRequested = true; await sql.put(tx, 'saga', saga); }
+            if (req.body.status === 'annulee') { saga.cancelRequested = true; await store.put(tx, 'saga', saga); }
             for (const field of ['nom', 'description', 'numeroTelephone']) if (typeof req.body[field] === 'string') b[field] = req.body[field].slice(0, 1000);
-            await sql.put(tx, 'reservation', b); return b;
+            await store.put(tx, 'reservation', b); return b;
         }); res.json(booking);
     });
     app.delete('/API/V1/reservation/:id', roles('admin', 'partenaire'), async (req, res) => {
-        await sql.transaction(async tx => {
-            const b = await sql.get(tx, 'reservation', req.params.id, true);
+        await store.transaction(async tx => {
+            const b = await store.get(tx, 'reservation', req.params.id, true);
             if (!b || !owns(req.utilisateur, b)) fail(404, 'Réservation introuvable.');
             if (!['CANCELLED', 'EXPIRED'].includes(b.sagaState)) fail(409, 'Annulez la réservation et attendez la fin des compensations avant de la masquer.');
-            b.hidden = true; await sql.put(tx, 'reservation', b);
+            b.hidden = true; await store.put(tx, 'reservation', b);
         }); res.status(204).end();
     });
-    const bus = await connectBus('reservations', ['reservio.payments.events', 'reservio.partners.events'], event => sql.consume(event, async tx => {
-        if (event.causationId) await sql.put(tx, 'reply', { ...event, _id: event.causationId });
+    const bus = await connectBus('reservations', ['reservio.payments.events', 'reservio.partners.events'], event => store.consume(event, async tx => {
+        if (event.causationId) await store.put(tx, 'reply', { ...event, _id: event.causationId });
     }));
-    const stopRelay = loop(() => sql.publish(bus.send));
+    const stopRelay = loop(() => store.publish(bus.send));
     // HTTP remains available while Temporal reconnects; the durable dispatcher
     // will pick up committed sagas when the workflow worker starts.
     let stopSaga;
     const stopConnect = loop(async () => { if (!stopSaga) stopSaga = await startSagaWorker(); }, 5000);
-    await listen(app, async () => { await stopConnect(); await stopSaga?.(); await stopRelay(); await bus.close(); await sql.pool.end(); });
+    await listen(app, async () => { await stopConnect(); await stopSaga?.(); await stopRelay(); await bus.close(); await store.close(); });
 }
 module.exports = { main };

@@ -5,8 +5,8 @@ async function authenticate(req, res, next) {
     if (!token) return res.status(401).json({ message: 'Connexion obligatoire.' });
     try {
         if (!verifier) {
-            const { createRemoteJWKSet, jwtVerify, customFetch } = await import('jose');
-            const jwks = createRemoteJWKSet(new URL(process.env.OIDC_JWKS_URL), { timeoutDuration: 3000, [customFetch]: require('./tls').tlsFetch });
+            const { createRemoteJWKSet, jwtVerify } = await import('jose');
+            const jwks = createRemoteJWKSet(new URL(process.env.OIDC_JWKS_URL), { timeoutDuration: 3000 });
             verifier = value => jwtVerify(value, jwks, { issuer: process.env.OIDC_ISSUER, audience: 'reservio-api', algorithms: ['RS256'] });
         }
         const { payload } = await verifier(token);

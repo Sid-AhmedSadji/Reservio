@@ -14,7 +14,7 @@ npm run dev
 
 Ouvrir l’adresse affichée par Vite, habituellement http://127.0.0.1:5173. L’application utilise uniquement l’API et les comptes réels ; le backend et MongoDB doivent être démarrés.
 
-Pour utiliser les vrais comptes, configurer `Reservio/.env` à partir de son `.env.example`, démarrer MongoDB puis, dans un autre terminal :
+Pour utiliser les vrais comptes, renseigner la connexion MongoDB et `ADMIN_SETUP_TOKEN` dans le `.env` du backend, démarrer MongoDB puis, dans un autre terminal :
 
 ```powershell
 cd Reservio
@@ -22,7 +22,7 @@ npm install
 npm start
 ```
 
-Le front se connecte directement à l’API. Le proxy Vite transmet `/API` à `http://127.0.0.1:3000`. Pour changer cette adresse, copier le `.env.example` du front vers `.env`, modifier `API_TARGET`, puis redémarrer Vite. Si l’API est indisponible, une erreur est affichée sans données fictives de remplacement.
+Le front se connecte directement à l’API. Le proxy Vite transmet `/API` à `http://127.0.0.1:3000`. Pour changer cette adresse, définir `API_TARGET` dans `Reservio-front/.env`, puis redémarrer Vite. Si l’API est indisponible, une erreur est affichée sans données fictives de remplacement.
 
 ## Première installation : créer l’administrateur dans le navigateur
 

@@ -4,9 +4,9 @@ const root = path.join(__dirname, '..'), control = path.join(root, '.generated/f
 fs.mkdirSync(control, { recursive: true });
 for (const name of ['stopped', 'restarted']) if (fs.existsSync(path.join(control, name))) fs.unlinkSync(path.join(control, name));
 const compose = args => { const r = spawnSync('docker', ['compose', ...args], { cwd: root, stdio: 'inherit' }); if (r.status !== 0) throw Error('Docker fault command failed'); };
-const child = spawn('docker', ['run', '--rm', '--network', 'reservio-v2-events_private', '--env-file', '.env', '-e', 'TLS_DIR=/certs', '-e', 'INJECT_FAILURES=1',
+const child = spawn('docker', ['run', '--rm', '--network', 'reservio-v2-events_private', '--env-file', '.env', '-e', 'INJECT_FAILURES=1',
     '--mount', `type=bind,source=${path.join(root, 'tests')},target=/app/tests,readonly`, '--mount', `type=bind,source=${control},target=/control,readonly`,
-    '--mount', `type=bind,source=${path.join(root, '.certs/gateway')},target=/certs,readonly`, 'reservio-v2-events-gateway', 'node', 'tests/events.integration.cjs'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
+    'reservio-v2-events-gateway', 'node', 'tests/events.integration.cjs'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
 let buffer = '';
 child.stdout.on('data', chunk => {
     process.stdout.write(chunk); buffer += chunk;

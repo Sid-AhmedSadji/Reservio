@@ -1,6 +1,6 @@
 const { Worker, NativeConnection } = require('@temporalio/worker');
 const { Client, Connection, WorkflowExecutionAlreadyStartedError } = require('@temporalio/client');
-const sql = require('../shared/sql');
+const store = require('../shared/store');
 const { loop } = require('../shared/resilience');
 const activities = require('./activities');
 async function startSagaWorker() {
@@ -15,7 +15,7 @@ async function startSagaWorker() {
     // A DB row is the durable start intent. If Temporal was unavailable after
     // commit, this dispatcher starts the workflow when it becomes reachable.
     const stopDispatch = loop(async () => {
-        const rows = await sql.all('saga');
+        const rows = await store.all('saga');
         for (const saga of rows.filter(s => !['CANCELLED', 'EXPIRED'].includes(s.state) && (s.state !== 'CONFIRMED' || s.cancelRequested))) {
             const generation = saga.cancelRequested && saga.state === 'CONFIRMED' ? 'cancel' : 'booking';
             try {

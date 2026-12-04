@@ -1,13 +1,10 @@
 const { Kafka, logLevel } = require('kafkajs');
 const { validate, topics } = require('./messages');
-const { readFileSync } = require('node:fs');
 const kafka = new Kafka({
     clientId: `reservio-${process.env.SERVICE_NAME}`,
     brokers: (process.env.KAFKA_BROKERS || 'kafka:9092').split(','),
     logLevel: logLevel.ERROR, connectionTimeout: 3000, requestTimeout: 5000,
     retry: { initialRetryTime: 300, retries: 8, maxRetryTime: 10000, restartOnFailure: async () => true },
-    ...(process.env.KAFKA_TLS_CA ? { ssl: { ca: [readFileSync(process.env.KAFKA_TLS_CA, 'utf8')],
-        cert: readFileSync(process.env.KAFKA_TLS_CERT, 'utf8'), key: readFileSync(process.env.KAFKA_TLS_KEY, 'utf8') } } : {}),
 });
 async function connectBus(service, subscriptions, handler) {
     const producer = kafka.producer({ idempotent: true, maxInFlightRequests: 1 });

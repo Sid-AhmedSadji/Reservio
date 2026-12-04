@@ -1,5 +1,40 @@
 # Vérification de Réservio V2
 
+## Passage à MongoDB Atlas — 4 décembre 2026
+
+- Les quatre services métier utilisent le cluster Atlas configuré dans `.env`, avec les bases `reservio_v2_partners`, `reservio_v2_reservations`, `reservio_v2_payments` et `reservio_v2_notifications`. La base V1 `reservio` est conservée séparément.
+- 553 documents transférés depuis MongoDB local, index recopiés et contenu vérifié : 33 pour Partenaires, 339 pour Réservations, 105 pour Paiements et 76 pour Notifications. Sauvegarde BSON Extended JSON dans `.generated/pre-atlas-backup.ejson` ; volumes source conservés pour récupération.
+- Conteneurs MongoDB locaux et scripts de replica set retirés. `DB_PASSWORD` retiré du `.env` ; URI Atlas partagée et préfixe de bases configurables. Keycloak reste sur H2.
+- `npm test` : 15 tests réussis. `npm run test:integration` : authentification, projection Kafka/Elasticsearch, concurrence, saga, paiement, remboursement, annulation et entrée HTTP/WAF réussis sur Atlas. Site accessible en HTTP 200 après redémarrage.
+
+## Nettoyage de la V2 — 4 décembre 2026
+
+L’ancien backend HTTP (`services/`, `shared/`, `start.js`) et ses deux fichiers de tests ont été supprimés. Les tests restants portent sur le backend actuel dans `event/` : 15 tests backend réussis. Les 13 tests frontend et la compilation React passent également. Les imports locaux du backend et les configurations Compose standard et `monitoring` ont été vérifiés. L’image Docker du backend se construit et `npm run test:integration` valide le parcours complet. La V1 et les sauvegardes de migration sont conservées.
+
+## Migration MongoDB / H2 — 4 décembre 2026
+
+- PostgreSQL retiré du Compose, du code applicatif et des dépendances npm.
+- Réservations et Paiements utilisent deux bases MongoDB sur un replica set local à un membre.
+- Migration vérifiée : 90 documents Réservations, 15 documents Paiements, inbox/outbox et créneaux occupés copiés intégralement.
+- Keycloak utilise H2 persistant ; les deux comptes exportés, leurs identifiants et le mot de passe administrateur ont été conservés. Les anciennes sessions nécessitent une reconnexion.
+- `npm test` : 25 tests réussis, dont transactions MongoDB, concurrence sur un créneau, déduplication, débit/remboursement concurrents et reprise de publication.
+- `npm run test:events` : parcours Docker complet réussi avec MongoDB et H2.
+- Les trois conteneurs PostgreSQL ont été retirés. Les anciens volumes et exports locaux restent des sauvegardes ; ils ne sont plus utilisés par l’application.
+
+## Simplification HTTP — 4 décembre 2026
+
+La pile Docker a été reconstruite et démarrée sans les certificats applicatifs. Les comptes Keycloak et les volumes existants ont été conservés.
+
+- Backend : 18 tests réussis ; frontend : 13 tests réussis.
+- `npm run test:events` : identité, rôles, projection Kafka, réservation concurrente, paiement, compensation et annulation validés.
+- Entrée `http://localhost:8080` : configuration OIDC et formulaire de connexion PKCE accessibles.
+- WAF : requêtes XSS et SSRF de contrôle bloquées ; administration Keycloak inaccessible depuis l’entrée web. L’exception pour les redirections OIDC HTTP est limitée aux paramètres de redirection Keycloak.
+- Prometheus : les sept services sont à `up` en HTTP.
+
+Les tests de panne et le déploiement Kubernetes n’ont pas été rejoués pour cette modification.
+
+## Historique
+
 Vérifications locales du 3 décembre 2026 avec Docker Desktop en mode Linux et Node.js 22.
 
 | Vérification | Résultat |
@@ -23,6 +58,6 @@ Vérifications locales du 3 décembre 2026 avec Docker Desktop en mode Linux et 
 
 Les scripts reproductibles sont `npm run test:events` et `npm run test:failures` dans le backend. Les tests de panne interrompent brièvement les conteneurs locaux. Les comptes temporaires sont supprimés ; les historiques métier de test restent dans les volumes pour inspection.
 
-Le navigateur a été vérifié avec une exception de certificat de développement, sans installation d’une autorité dans Windows. Le contrôle WAF porte sur une requête de test, pas sur un audit de sécurité exhaustif. Les tests ne mesurent ni une charge ×20 ni un RPO/RTO interrégional.
+Ces observations datent de la version avec certificats, avant la simplification HTTP. Le contrôle WAF porte sur une requête de test, pas sur un audit de sécurité exhaustif. Les tests ne mesurent ni une charge ×20 ni un RPO/RTO interrégional.
 
 Kubernetes n’a pas été déployé. Le pipeline GitHub/Trivy est fourni mais n’a pas été exécuté à distance. Paiement et hébergeur sont simulés ; aucun e-mail réel n’est envoyé sans configuration SMTP. La livraison de messages et les compensations sont testées sur la pile locale, sans engagement de disponibilité d’une infrastructure de production.

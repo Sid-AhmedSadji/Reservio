@@ -3,13 +3,12 @@
 // and removes it and its accounts in finally. Production browser uses PKCE.
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
-const { tlsFetch } = require('../event/shared/tls');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const kc = 'https://keycloak:8443/identity';
-const api = 'https://gateway:3000/API/V1';
+const kc = 'http://keycloak:8080/identity';
+const api = 'http://gateway:3000/API/V1';
 const prefix = 'test-' + randomUUID();
 async function request(url, method = 'GET', body, token, expected) {
-    const response = await tlsFetch(url, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body instanceof URLSearchParams ? { 'Content-Type': 'application/x-www-form-urlencoded' } : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : body instanceof URLSearchParams ? body.toString() : JSON.stringify(body), signal: AbortSignal.timeout(15000) });
+    const response = await fetch(url, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body instanceof URLSearchParams ? { 'Content-Type': 'application/x-www-form-urlencoded' } : { 'Content-Type': 'application/json' }) }, body: body === undefined ? undefined : body instanceof URLSearchParams ? body.toString() : JSON.stringify(body), signal: AbortSignal.timeout(15000) });
     const text = await response.text(); let data; try { data = text ? JSON.parse(text) : null; } catch { data = text.slice(0, 100); }
     if (expected !== undefined) assert.equal(response.status, expected, JSON.stringify(data));
     else if (!response.ok) throw Error(`${method} ${new URL(url).pathname}: ${response.status} ${JSON.stringify(data)}`);
@@ -94,14 +93,18 @@ async function main() {
             console.log('PASS payment and notification outage, reservation worker restart, one Kafka broker offline');
         }
         await call('partenaire', `/catalogue/${offer._id}`, 'DELETE');
-        const publicConfig = await request('https://edge:8443/API/V1/auth/config');
+        const publicConfig = await request('http://edge:8080/API/V1/auth/config');
         assert.equal(publicConfig.mode, 'oidc');
-        await request('https://edge:8443/identity/admin/', 'GET', undefined, undefined, 404);
-        await request('https://edge:8443/API/V1/catalogue?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E', 'GET', undefined, undefined, 403);
-        const { Agent, fetch } = require('undici');
-        const dispatcher = new Agent({ connect: { ca: require('node:fs').readFileSync('/certs/ca.crt') } });
-        await assert.rejects(fetch('https://gateway:3000/health', { dispatcher })); await dispatcher.close();
-        console.log('PASS HTTPS public entry, private admin blocked');
+        const login = new URL('http://edge:8080/identity/realms/reservio/protocol/openid-connect/auth');
+        login.search = new URLSearchParams({ client_id: 'reservio-web', redirect_uri: 'http://localhost:8080/',
+            response_type: 'code', scope: 'openid', code_challenge: '0123456789012345678901234567890123456789012', code_challenge_method: 'S256' });
+        const loginPage = await fetch(login);
+        assert.equal(loginPage.status, 200);
+        assert.match(await loginPage.text(), /kc-form-login/);
+        await request('http://edge:8080/identity/admin/', 'GET', undefined, undefined, 404);
+        await request('http://edge:8080/API/V1/catalogue?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E', 'GET', undefined, undefined, 403);
+        await request('http://partners:3000/internal/offers', 'GET', undefined, undefined, 401);
+        console.log('PASS HTTP public entry, private admin blocked');
     } finally {
         for (const id of userIds) await admin('/users/' + id, 'DELETE').catch(() => {});
         if (clientId) await admin('/clients/' + clientId, 'DELETE');

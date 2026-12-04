@@ -19,7 +19,7 @@ La passerelle route progressivement vers le nouveau service. Chaque donnée gard
 
 ```mermaid
 flowchart TB
-    U[Voyageur / Partenaire / Administrateur] -->|HTTPS| W[WAF et entrée HTTPS]
+    U[Voyageur / Partenaire / Administrateur] -->|HTTP| W[WAF et entrée HTTP]
     W --> F[Frontend React]
     F --> G[API Gateway : JWT, routage, débit]
     F -->|OIDC Code + PKCE| K[Keycloak]
@@ -30,10 +30,10 @@ flowchart TB
     G -->|REST suivi| N[Notifications]
     G --> I[Adaptateur Identité]
     I --> K
-    K --> KD[(PostgreSQL identité)]
-    R --> RD[(PostgreSQL Réservations)]
+    K --> KD[(H2 identité locale)]
+    R --> RD[(MongoDB Réservations)]
     R --> T[Temporal : historique durable]
-    PAY --> PD[(PostgreSQL Paiements)]
+    PAY --> PD[(MongoDB Paiements)]
     P --> MD[(MongoDB Partenaires)]
     C --> ES[(Elasticsearch : offres et recherches)]
     N --> ND[(MongoDB Notifications)]
@@ -47,7 +47,7 @@ flowchart TB
     B -. ReservationConfirmee / ReservationAnnulee .-> N
 ```
 
-**Légende :** trait plein = requête synchrone ou accès à ses propres données ; pointillés = message Kafka ; cylindre = stockage privé. Les clients passent par la passerelle. Deux lectures internes ciblées relient Réservations à Partenaires et Catalogue à Réservations pour vérifier l’offre et les créneaux occupés. Ces appels utilisent mTLS et un jeton interne. La projection de recherche ne garantit jamais, seule, une disponibilité.
+**Légende :** trait plein = requête synchrone ou accès à ses propres données ; pointillés = message Kafka ; cylindre = stockage privé. Les clients passent par la passerelle. Deux lectures internes ciblées relient Réservations à Partenaires et Catalogue à Réservations pour vérifier l’offre et les créneaux occupés. Ces appels utilisent HTTP et un jeton interne. La projection de recherche ne garantit jamais, seule, une disponibilité.
 
 ## Messages et événements
 
@@ -68,7 +68,7 @@ Les commandes ont un identifiant stable par réservation et opération. Les év�
 
 ## Saga orchestrée
 
-Temporal orchestre les étapes ; PostgreSQL conserve les états métier et intentions de commandes. Les activités rejouées retrouvent cet état. L’orchestration est retenue malgré seulement quatre étapes, car l’ordre des compensations et la reprise financière sont critiques. Notifications reste en chorégraphie et ne conditionne pas la confirmation.
+Temporal orchestre les étapes ; MongoDB conserve les états métier et intentions de commandes. Les activités rejouées retrouvent cet état. L’orchestration est retenue malgré seulement quatre étapes, car l’ordre des compensations et la reprise financière sont critiques. Notifications reste en chorégraphie et ne conditionne pas la confirmation.
 
 ```mermaid
 sequenceDiagram
@@ -121,7 +121,7 @@ Un refus définitif du paiement libère directement le créneau. Si Paiements to
 
 ## Outbox et idempotence
 
-Pour PostgreSQL, donnée métier, inbox et outbox sont validées dans une seule transaction. Le relais marque la sortie publiée après l’accusé Kafka. Pour MongoDB Partenaires, modification et événement sont intégrés dans le même document atomique. Un crash après publication peut produire un doublon, traité par le consommateur.
+Pour MongoDB Réservations et Paiements, donnée métier, inbox et outbox sont validées dans une seule transaction sur replica set. L’identifiant unique du créneau occupé empêche deux réservations concurrentes. Le relais marque la sortie publiée après l’accusé Kafka. Pour MongoDB Partenaires, modification et événement sont intégrés dans le même document atomique. Un crash après publication peut produire un doublon, traité par le consommateur.
 
 Paiements sérialise les opérations par réservation. Un remboursement reçu avant un débit crée une marque empêchant ce débit tardif. Elasticsearch ignore les anciennes révisions. Notifications utilise une clé événement/destinataire. Un crash entre acceptation SMTP et sauvegarde locale peut néanmoins répéter l’e-mail : SMTP ne participe pas à la transaction MongoDB. Un prestataire de paiement réel devra fournir idempotence et réconciliation.
 
@@ -129,17 +129,17 @@ Paiements sérialise les opérations par réservation. Un remboursement reçu av
 
 | Sujet | Mesure |
 | --- | --- |
-| Entrée | Port local 8443, HTTPS, OWASP CRS/ModSecurity ; aucun port public pour les services, bases ou broker |
+| Entrée | Port local 8080, HTTP, OWASP CRS/ModSecurity ; aucun port public pour les services, bases ou broker |
 | Identité | Keycloak, PKCE S256, JWT courts, vérification de signature, audience, issuer et sujet |
 | Autorisation | Usager : ses réservations et paiements ; partenaire : ses offres et réservations ; administrateur : comptes et supervision |
-| Réseau | Réseau Docker privé ; mTLS entre services HTTP et vers les brokers Kafka |
+| Réseau | Réseau Docker privé ; HTTP entre services et PLAINTEXT vers Kafka |
 | Administration | Administration Keycloak bloquée à l’entrée publique ; métriques privées ; aucune route Swagger publique |
-| Secrets | Configuration et certificats générés localement, exclus de Git et des images |
+| Secrets | Secrets générés localement, exclus de Git et des images |
 | Dépendances | Lockfiles, audit npm, Trivy et Dependabot |
 | Résilience | Timeouts, retry borné pour lectures idempotentes, backoff, circuits et plafonds d’appels simultanés |
 | Dégradation | Cache de recherche récent ; disponibilité inconnue si Réservations tombe ; frontend charge les modules indépendamment |
 
-La désactivation d’un compte bloque le renouvellement ; un JWT déjà délivré reste valable jusqu’à son expiration, fixée à soixante secondes. Les bases, Redis, Elasticsearch, contrôleurs Kafka et Temporal utilisent encore des flux internes non chiffrés dans la démonstration ; la cible doit étendre le chiffrement à ces flux. Le certificat local doit être approuvé dans le navigateur pour la démonstration et ne remplace pas un certificat public.
+La désactivation d’un compte bloque le renouvellement ; un JWT déjà délivré reste valable jusqu’à son expiration, fixée à soixante secondes. Les bases, Redis, Elasticsearch, contrôleurs Kafka et Temporal utilisent encore des flux internes non chiffrés dans la démonstration ; la cible doit étendre le chiffrement à ces flux. La version locale utilise HTTP sans certificat.
 
 ## Vue physique cible
 
@@ -173,7 +173,7 @@ Les quantités sont des cibles à valider par des mesures. Les topics locaux pos
 
 Un quorum de trois brokers réparti 2+1 sur deux régions perd sa majorité si la région à deux brokers tombe. La cible doit choisir des clusters régionaux et une reprise maîtrisée, ou une troisième zone de quorum adaptée. Les écritures de réservation gardent un propriétaire unique, avec fencing à la bascule pour éviter le split-brain. RPO/RTO et restauration doivent être testés avant ouverture.
 
-Compose reste une démonstration sur une machine : Temporal avec SQLite persistant, un serveur par base et un nœud Elasticsearch. Les exemples Kubernetes décrivent les applications ; les opérateurs de données, certificats publics, DNS, CDN et liens interrégionaux restent des prérequis d’exploitation.
+Compose reste une démonstration sur une machine : Temporal avec SQLite persistant, Keycloak avec H2 persistant et un nœud Elasticsearch. Les quatre bases métier sont hébergées sur MongoDB Atlas ; aucun serveur MongoDB local n'est lancé. H2 est réservé au Keycloak local et ne constitue pas un stockage partagé pour plusieurs instances. Les exemples Kubernetes décrivent les applications ; les opérateurs de données, certificats publics, DNS, CDN et liens interrégionaux restent des prérequis d’exploitation.
 
 ## Présentation en dix minutes
 

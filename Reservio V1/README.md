@@ -68,7 +68,7 @@ Démarrer MongoDB avec son service habituel ou `mongod` si son exécutable et so
 
 Laisser les terminaux ouverts. **Ctrl+C** arrête le service du terminal concerné.
 
-Le frontend transmet `/API` au backend grâce au proxy Vite. Si le backend utilise une autre adresse, définir `API_TARGET` dans `Reservio-front/.env`, puis redémarrer Vite. Voir [l’exemple de configuration](Reservio-front/.env.example).
+Le frontend transmet `/API` au backend grâce au proxy Vite. Si le backend utilise une autre adresse, définir `API_TARGET` dans `Reservio-front/.env`, puis redémarrer Vite. Par défaut : `API_TARGET=http://127.0.0.1:3000`.
 
 ### Première connexion
 

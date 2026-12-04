@@ -1,0 +1,67 @@
+http:
+  middlewares:
+    localhost:
+      redirectRegex:
+        regex: '^http://127\.0\.0\.1:8080/(.*)'
+        replacement: 'http://localhost:8080/${1}'
+  routers:
+    identity:
+      rule: 'PathRegexp(`^/API/V2/(auth|partenaire)(/|$)`)'
+      service: identity
+    keycloak:
+      rule: 'PathPrefix(`/identity/realms/`) || PathPrefix(`/identity/resources/`)'
+      service: keycloak
+    catalogue-read:
+      rule: 'PathRegexp(`^/API/V2/catalogue(/|$)`) && (Method(`GET`) || Method(`HEAD`))'
+      priority: 100
+      service: catalogue
+    catalogue-write:
+      rule: 'PathRegexp(`^/API/V2/catalogue(/|$)`)'
+      priority: 50
+      service: partners
+    searches:
+      rule: 'PathRegexp(`^/API/V2/recherche(/|$)`)'
+      service: catalogue
+    reservations:
+      rule: 'PathRegexp(`^/API/V2/reservation(/|$)`)'
+      service: reservations
+    payment-command:
+      rule: 'Path(`/API/V2/paiement`) && Method(`POST`)'
+      priority: 100
+      service: reservations
+    payments:
+      rule: 'PathRegexp(`^/API/V2/paiement(/|$)`)'
+      priority: 50
+      service: payments
+    notifications:
+      rule: 'PathRegexp(`^/API/V2/notification(/|$)`)'
+      service: notifications
+    site:
+      rule: 'PathPrefix(`/`)'
+      priority: 1
+      service: frontend
+  services:
+    identity:
+      loadBalancer:
+        servers: [{url: 'http://identity:3000'}]
+    keycloak:
+      loadBalancer:
+        servers: [{url: 'http://keycloak:8080'}]
+    catalogue:
+      loadBalancer:
+        servers: [{url: 'http://catalogue:3000'}]
+    partners:
+      loadBalancer:
+        servers: [{url: 'http://partners:3000'}]
+    reservations:
+      loadBalancer:
+        servers: [{url: 'http://reservations:3000'}]
+    payments:
+      loadBalancer:
+        servers: [{url: 'http://payments:3000'}]
+    notifications:
+      loadBalancer:
+        servers: [{url: 'http://notifications:3000'}]
+    frontend:
+      loadBalancer:
+        servers: [{url: 'http://frontend:80'}]

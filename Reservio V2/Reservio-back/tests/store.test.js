@@ -6,8 +6,8 @@ test('MongoDB : transactions, concurrence et reprise des messages', { timeout: 1
     const replica = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     process.env.MONGODB_URI = replica.getUri();
     process.env.MONGODB_DB_NAME = 'store_test';
-    const store = require('../event/shared/store');
-    const mongo = require('../event/shared/mongo');
+    const store = require('../shared/store');
+    const mongo = require('../shared/mongo');
     try {
         await store.initialize();
         await t.test('un seul gagnant pour un créneau, aucune saga orpheline', async () => {
@@ -45,8 +45,8 @@ test('MongoDB : transactions, concurrence et reprise des messages', { timeout: 1
             assert.equal((await store.get(null, 'counter', 'once')).count, 1);
         });
         await t.test('débit et remboursement concurrents ne recréent pas un débit', async () => {
-            const { handle } = require('../event/services/payments');
-            const { message } = require('../event/shared/messages');
+            const { handle } = require('../services/payments');
+            const { message } = require('../shared/messages');
             await Promise.all([
                 handle(message('DebiterClient', 'payment-race', { montant: 100, scenario: 'accepte' }, { id: 'debit-race' })),
                 handle(message('RembourserClient', 'payment-race', { montant: 100 }, { id: 'refund-race' })),

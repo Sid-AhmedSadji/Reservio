@@ -13,7 +13,14 @@ jobs:
         working-directory: Reservio V2/Reservio-back
       - run: npm ci && npm test && npm run build
         working-directory: Reservio V2/Reservio-front
-      - run: docker build -t reservio-v2-ci .
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [gateway, identity, catalogue, partners, reservations, payments, notifications, kafka-init]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f services/${{ matrix.service }}/Dockerfile -t reservio-v2-ci .
         working-directory: Reservio V2/Reservio-back
       - uses: aquasecurity/trivy-action@0.35.0
         with:

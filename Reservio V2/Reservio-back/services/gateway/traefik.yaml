@@ -1,0 +1,13 @@
+entryPoints:
+  web:
+    address: ':8080'
+    http:
+      middlewares: [localhost@file]
+  health:
+    address: ':8082'
+providers:
+  file:
+    filename: /etc/traefik/routes.yaml
+ping:
+  entryPoint: health
+accessLog: {}

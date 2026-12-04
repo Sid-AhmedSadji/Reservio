@@ -4,7 +4,7 @@ export async function request(resource, method = 'GET', body, id) {
     const timeout = setTimeout(() => controller.abort(), 12000);
     try {
         const token = await freshToken();
-        const response = await fetch(`${import.meta.env?.VITE_API_BASE || '/API/V1'}/${resource}${id ? `/${encodeURIComponent(id)}` : ''}`, {
+        const response = await fetch(`${import.meta.env?.VITE_API_BASE || '/API/V2'}/${resource}${id ? `/${encodeURIComponent(id)}` : ''}`, {
             method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
             body: body ? JSON.stringify(body) : undefined, signal: controller.signal,
         });

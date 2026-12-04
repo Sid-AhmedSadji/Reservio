@@ -1,5 +1,21 @@
 # Vérification de Réservio V2
 
+## Version simplifiée — 4 décembre 2026
+
+La configuration actuelle est décrite dans le [README du backend](../Reservio-back/README.md). Les sections suivantes conservent l'historique des versions précédentes.
+
+- Gateway Traefik en YAML ; six services Node.js, frontend, Keycloak et un broker Kafka. Dix conteneurs actifs et un conteneur d'initialisation terminé.
+- Redis, Elasticsearch, Temporal, WAF, supervision et exemples Kubernetes retirés. Cinq dépendances npm applicatives restent nécessaires.
+- Les 17 offres ont été copiées vers la base Atlas du catalogue ; aucune recherche enregistrée n'était présente dans Elasticsearch. Les 406 messages Kafka ont été sauvegardés puis restaurés avant le redémarrage des consommateurs. Les comptes Keycloak et les autres bases Atlas ont été conservés.
+- 18 tests locaux réussis, dont contrôle des anciennes révisions du catalogue et reprise d'un paiement après arrêt du worker. Parcours d'intégration réussi : rôles, catalogue via Kafka/Atlas, concurrence, confirmation, remboursement, annulation et retour de connexion.
+- Anciens conteneurs, volumes et images inutilisés supprimés. Les sauvegardes locales de migration restent dans `.generated/`.
+
+## Organisation par service — 4 décembre 2026
+
+Le backend est désormais dans `services/<nom>/`, avec un Dockerfile, un point d'entrée `server.js` et une logique `index.js` pour chacun des sept services applicatifs. La saga Temporal est dans `services/reservations/saga/`. Les fonctions communes sont dans `shared/`. L'initialisation Kafka possède aussi son dossier et son Dockerfile. Le lanceur central et le Dockerfile racine ont été supprimés ; le Compose reste à la racine du backend.
+
+Les huit images backend ont été construites. Dans les sept conteneurs applicatifs, `/app/services` contient uniquement le service concerné et l'ancien dossier `/app/event` est absent. Les 15 tests locaux et le parcours d'intégration sur Atlas passent : authentification, recherche, concurrence, saga, paiement, remboursement, annulation et retour de connexion Keycloak. L'entrée web répond HTTP 200. Les workflows GitHub et les exemples Kubernetes ont été adaptés, sans exécution distante du pipeline.
+
 ## Passage à MongoDB Atlas — 4 décembre 2026
 
 - Les quatre services métier utilisent le cluster Atlas configuré dans `.env`, avec les bases `reservio_v2_partners`, `reservio_v2_reservations`, `reservio_v2_payments` et `reservio_v2_notifications`. La base V1 `reservio` est conservée séparément.

@@ -1,5 +1,7 @@
 # Réservio V2 — Dossier d’architecture
 
+Ce dossier décrit la version précédente, conservée comme référence pour le cours. La version simplifiée utilise Traefik en YAML, MongoDB Atlas, un broker Kafka et Keycloak. Pour la structure et les commandes actuelles, voir le [README du backend](../Reservio-back/README.md).
+
 La V2 permet de livrer chaque domaine indépendamment, d’isoler les pannes et de dimensionner surtout la recherche. Les changements circulent par événements ; une saga orchestrée conserve la cohérence de la réservation. L’[ADR-003](../../ADR/ADR-003%20Architecture%20microservices.md) trace cette décision et ses compromis.
 
 ## Point de départ et migration

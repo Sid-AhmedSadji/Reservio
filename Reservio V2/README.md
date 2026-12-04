@@ -1,6 +1,6 @@
 # Réservio V2
 
-Architecture événementielle : passerelle, Keycloak, Catalogue, Partenaires, Réservations, Paiements et Notifications. Kafka transporte les commandes et événements ; Temporal orchestre les réservations ; chaque domaine possède son stockage.
+Le site utilise des services séparés, une gateway Traefik configurée en YAML, MongoDB Atlas, Kafka et Keycloak. Le service Réservations gère le suivi des paiements et des confirmations dans Atlas.
 
 ```powershell
 cd Reservio-back
@@ -12,6 +12,5 @@ Ouvrir **http://localhost:8080**. Se connecter avec `RESERVIO_ADMIN_EMAIL` et `R
 - [Installation, commandes et tests](Reservio-back/README.md)
 - [ADR-003](../ADR/ADR-003%20Architecture%20microservices.md)
 - [Dossier de présentation, schémas et saga](docs/Dossier-V2.md)
-- [Préparation Kubernetes](Reservio-back/k8s/README.md)
 
 La V1 reste dans son dossier. Les données ne sont pas migrées automatiquement. Paiements et confirmations hébergeur sont simulés ; aucun débit bancaire réel n’est effectué.

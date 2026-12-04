@@ -1,148 +1,43 @@
-# Application locale : http://localhost:8080
-# Demarrage : npm run docker:up
+# Site : http://localhost:8080
 name: reservio-v2-events
 
 x-service: &service
   restart: unless-stopped
-  networks: [private]
 
-x-health: &health
-  interval: 10s
-  timeout: 5s
-  retries: 30
-  start_period: 30s
-
-x-app-env: &app-env
+x-env: &env
   NODE_ENV: production
   PORT: '3000'
-  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
-  INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?Run node scripts/setup-events.js}
-  KAFKA_BROKERS: kafka:9092,kafka2:9092,kafka3:9092
+  KAFKA_BROKERS: kafka:9092
+  INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?Lancer npm run setup}
   OIDC_ISSUER: http://localhost:8080/identity/realms/reservio
   OIDC_JWKS_URL: http://keycloak:8080/identity/realms/reservio/protocol/openid-connect/certs
   OIDC_PUBLIC_URL: http://localhost:8080/identity
   KEYCLOAK_INTERNAL_URL: http://keycloak:8080/identity
-  REDIS_URL: redis://redis:6379
-  TEMPORAL_ADDRESS: temporal:7233
   IDENTITY_URL: http://identity:3000
-  CATALOGUE_URL: http://catalogue:3000
   PARTNERS_URL: http://partners:3000
   RESERVATIONS_URL: http://reservations:3000
-  PAYMENTS_URL: http://payments:3000
-  NOTIFICATIONS_URL: http://notifications:3000
-
-x-kafka-env: &kafka-env
-  CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
-  KAFKA_PROCESS_ROLES: broker,controller
-  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093,2@kafka2:9093,3@kafka3:9093
-  KAFKA_LISTENERS: BROKER://:9092,CONTROLLER://:9093
-  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,CONTROLLER:PLAINTEXT
-  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-  KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
-  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '3'
-  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: '3'
-  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: '2'
-  KAFKA_DEFAULT_REPLICATION_FACTOR: '3'
-  KAFKA_MIN_INSYNC_REPLICAS: '2'
-  KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
-  KAFKA_LOG_DIRS: /var/lib/kafka/data
-  KAFKA_HEAP_OPTS: -Xms192m -Xmx256m
 
 services:
-  # Les bases metier utilisent MongoDB Atlas (connexion dans .env).
-  elasticsearch:
+  gateway:
     <<: *service
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.0
-    mem_limit: 900m
-    environment:
-      discovery.type: single-node
-      xpack.security.enabled: 'false'
-      ES_JAVA_OPTS: -Xms384m -Xmx384m
-    volumes:
-      - elasticsearch:/usr/share/elasticsearch/data
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    ports: ['127.0.0.1:8080:8080']
+    depends_on: [frontend, identity, catalogue, partners, reservations, payments, notifications, keycloak]
     healthcheck:
-      <<: *health
-      test: [CMD-SHELL, 'curl -fsS http://localhost:9200/_cluster/health >/dev/null']
+      test: [CMD, traefik, healthcheck, --ping]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  redis:
+  frontend:
     <<: *service
-    image: redis:7-alpine
-    mem_limit: 64m
-    command: [redis-server, --maxmemory, 32mb, --maxmemory-policy, allkeys-lru]
-    healthcheck:
-      <<: *health
-      test: [CMD, redis-cli, ping]
-
-  # Kafka : trois brokers pour conserver la replication existante.
-  kafka:
-    <<: *service
-    image: apache/kafka:3.9.1
-    mem_limit: 512m
-    environment:
-      <<: *kafka-env
-      KAFKA_NODE_ID: '1'
-      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka:9092
-    volumes:
-      - kafka:/var/lib/kafka/data
-    healthcheck:
-      <<: *health
-      test: [CMD-SHELL, bash -c "echo > /dev/tcp/localhost/9092"]
-
-  kafka2:
-    <<: *service
-    image: apache/kafka:3.9.1
-    mem_limit: 512m
-    environment:
-      <<: *kafka-env
-      KAFKA_NODE_ID: '2'
-      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka2:9092
-    volumes:
-      - kafka2:/var/lib/kafka/data
-    healthcheck:
-      <<: *health
-      test: [CMD-SHELL, bash -c "echo > /dev/tcp/localhost/9092"]
-
-  kafka3:
-    <<: *service
-    image: apache/kafka:3.9.1
-    mem_limit: 512m
-    environment:
-      <<: *kafka-env
-      KAFKA_NODE_ID: '3'
-      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka3:9092
-    volumes:
-      - kafka3:/var/lib/kafka/data
-    healthcheck:
-      <<: *health
-      test: [CMD-SHELL, bash -c "echo > /dev/tcp/localhost/9092"]
-
-  # Temporal orchestre les reservations ; Keycloak gere les comptes.
-  temporal-storage:
-    image: busybox:1.37
-    networks: [private]
-    user: '0'
-    command: [chown, '1000:1000', /data]
-    volumes:
-      - temporal:/data
-
-  temporal:
-    <<: *service
-    image: temporalio/temporal:latest
-    mem_limit: 384m
-    depends_on:
-      temporal-storage:
-        condition: service_completed_successfully
-    command: [server, start-dev, --ip, 0.0.0.0, --headless, --db-filename, /data/temporal.db]
-    volumes:
-      - temporal:/data
-    healthcheck:
-      <<: *health
-      test: [CMD, temporal, operator, cluster, health, --address, '127.0.0.1:7233']
+    build: ../Reservio-front
 
   keycloak:
     <<: *service
     image: quay.io/keycloak/keycloak:26.3
-    mem_limit: 768m
     command: [start-dev, --import-realm]
     environment:
       KC_DB: dev-file
@@ -151,221 +46,126 @@ services:
       KC_HTTP_ENABLED: 'true'
       KC_PROXY_HEADERS: xforwarded
       KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_PASSWORD:?Run node scripts/setup-events.js}
-      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx384m
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_PASSWORD:?Lancer npm run setup}
     volumes:
       - keycloak:/opt/keycloak/data
       - ./.generated/realm.json:/opt/keycloak/data/import/realm.json:ro
 
-  # Initialisation des topics, puis services applicatifs.
-  kafka-init:
-    restart: on-failure
-    networks: [private]
-    build: .
-    environment:
-      <<: *app-env
-      SERVICE_NAME: topic-init
-    command: [node, -e, 'require("./event/shared/bus").initializeTopics().catch(e=>{console.error(e.message);process.exit(1)})']
-    healthcheck:
-      disable: true
-    depends_on:
-      kafka:
-        condition: service_healthy
-      kafka2:
-        condition: service_healthy
-      kafka3:
-        condition: service_healthy
-
-  gateway:
+  kafka:
     <<: *service
-    build: .
+    image: apache/kafka:3.9.1
     environment:
-      <<: *app-env
-      SERVICE_NAME: gateway
-    mem_limit: 192m
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: '1'
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: BROKER://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: BROKER://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: BROKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: BROKER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: '1'
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: '1'
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+    volumes: [kafka-single:/var/lib/kafka/data]
+    healthcheck:
+      test: [CMD-SHELL, '/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1']
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  kafka-init:
+    build:
+      context: .
+      dockerfile: services/kafka-init/Dockerfile
+    environment:
+      KAFKA_BROKERS: kafka:9092
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-    security_opt: ['no-new-privileges:true']
-    cap_drop: [ALL]
+      kafka: {condition: service_healthy}
 
   identity:
     <<: *service
-    build: .
+    build:
+      context: .
+      dockerfile: services/identity/Dockerfile
     environment:
-      <<: *app-env
-      SERVICE_NAME: identity
-      KC_SERVICE_SECRET: ${KC_SERVICE_SECRET:?Run node scripts/setup-events.js}
-    mem_limit: 192m
+      <<: *env
+      KC_SERVICE_SECRET: ${KC_SERVICE_SECRET:?Lancer npm run setup}
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-    security_opt: ['no-new-privileges:true']
-    cap_drop: [ALL]
+      kafka-init: {condition: service_completed_successfully}
 
   catalogue:
     <<: *service
-    build: .
+    build:
+      context: .
+      dockerfile: services/catalogue/Dockerfile
     environment:
-      <<: *app-env
-      SERVICE_NAME: catalogue
-    mem_limit: 192m
+      <<: *env
+      MONGODB_URI: ${MONGODB_URI:?Configurer Atlas dans .env}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-reservio_v2}_catalogue
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-      elasticsearch:
-        condition: service_healthy
-    security_opt: ['no-new-privileges:true']
-    cap_drop: [ALL]
+      kafka-init: {condition: service_completed_successfully}
 
   partners:
     <<: *service
-    networks: [private, edge]
-    build: .
+    build:
+      context: .
+      dockerfile: services/partners/Dockerfile
     environment:
-      <<: *app-env
-      SERVICE_NAME: partners
-      MONGODB_URI: ${MONGODB_URI:?Configurer MongoDB Atlas dans .env}
+      <<: *env
+      MONGODB_URI: ${MONGODB_URI:?Configurer Atlas dans .env}
       MONGODB_DB_NAME: ${MONGODB_DB_NAME:-reservio_v2}_partners
-    mem_limit: 192m
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-    security_opt: ['no-new-privileges:true']
-    cap_drop: [ALL]
+      kafka-init: {condition: service_completed_successfully}
 
   reservations:
     <<: *service
-    networks: [private, edge]
-    build: .
+    build:
+      context: .
+      dockerfile: services/reservations/Dockerfile
     environment:
-      <<: *app-env
-      SERVICE_NAME: reservations
-      MONGODB_URI: ${MONGODB_URI:?Configurer MongoDB Atlas dans .env}
+      <<: *env
+      MONGODB_URI: ${MONGODB_URI:?Configurer Atlas dans .env}
       MONGODB_DB_NAME: ${MONGODB_DB_NAME:-reservio_v2}_reservations
-    mem_limit: 512m
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-    security_opt: ['no-new-privileges:true']
-    cap_drop: [ALL]
+      kafka-init: {condition: service_completed_successfully}
 
   payments:
     <<: *service
-    networks: [private, edge]
-    build: .
+    build:
+      context: .
+      dockerfile: services/payments/Dockerfile
     environment:
-      <<: *app-env
-      SERVICE_NAME: payments
-      MONGODB_URI: ${MONGODB_URI:?Configurer MongoDB Atlas dans .env}
+      <<: *env
+      MONGODB_URI: ${MONGODB_URI:?Configurer Atlas dans .env}
       MONGODB_DB_NAME: ${MONGODB_DB_NAME:-reservio_v2}_payments
-    mem_limit: 192m
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-    security_opt: ['no-new-privileges:true']
-    cap_drop: [ALL]
+      kafka-init: {condition: service_completed_successfully}
 
   notifications:
     <<: *service
-    networks: [private, edge]
-    build: .
+    build:
+      context: .
+      dockerfile: services/notifications/Dockerfile
     environment:
-      <<: *app-env
-      SERVICE_NAME: notifications
-      MONGODB_URI: ${MONGODB_URI:?Configurer MongoDB Atlas dans .env}
+      <<: *env
+      MONGODB_URI: ${MONGODB_URI:?Configurer Atlas dans .env}
       MONGODB_DB_NAME: ${MONGODB_DB_NAME:-reservio_v2}_notifications
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
       SMTP_PORT: ${SMTP_PORT:-587}
-    mem_limit: 192m
     depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-    security_opt: ['no-new-privileges:true']
-    cap_drop: [ALL]
-
-  # Entree web locale et interface React.
-  frontend:
-    <<: *service
-    build:
-      context: ../Reservio-front
-    healthcheck:
-      disable: true
-    depends_on: [gateway, keycloak]
-    mem_limit: 96m
-
-  edge:
-    <<: *service
-    networks: [private, edge]
-    image: owasp/modsecurity-crs:nginx
-    ports: ['127.0.0.1:8080:8080']
-    mem_limit: 192m
-    depends_on: [frontend]
-    environment:
-      BACKEND: http://frontend:80
-      PORT: '8080'
-      MODSEC_RULE_ENGINE: 'On'
-      MODSEC_AUDIT_LOG_PARTS: AZ
-      BLOCKING_PARANOIA: '1'
-    volumes:
-      - ./docker/waf-proxy.conf.template:/etc/nginx/templates/includes/proxy_backend.conf.template:ro
-      - ./docker/waf-oidc.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-RESERVIO.conf:ro
-
-  # Supervision optionnelle : docker compose --profile monitoring up -d
-  otel-collector:
-    profiles:
-    - monitoring
-    image: otel/opentelemetry-collector-contrib:0.123.0
-    command:
-    - --config=/etc/otel/config.yaml
-    volumes:
-    - ./docker/otel-collector.yaml:/etc/otel/config.yaml:ro
-    networks:
-    - private
-    mem_limit: 192m
-
-  prometheus:
-    profiles:
-    - monitoring
-    image: prom/prometheus:v3.3.0
-    volumes:
-    - ./docker/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
-    - prometheus:/prometheus
-    networks:
-    - private
-    mem_limit: 192m
-
-  grafana:
-    profiles:
-    - monitoring
-    ports:
-    - 127.0.0.1:3300:3000
-    image: grafana/grafana:12.0.0
-    environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Run setup-events.js}
-      GF_USERS_ALLOW_SIGN_UP: 'false'
-    volumes:
-    - ./docker/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/default.yaml:ro
-    - grafana:/var/lib/grafana
-    networks:
-    - private
-    - edge
-    mem_limit: 192m
+      kafka-init: {condition: service_completed_successfully}
 
 networks:
-  private:
-    internal: true
-  edge: {}
+  default:
+    name: reservio-v2-events_private
 
 volumes:
-  elasticsearch: {}
-  kafka: {}
-  kafka2: {}
-  kafka3: {}
-  temporal: {}
-  prometheus: {}
-  grafana: {}
   keycloak: {}
+  kafka-single: {}

@@ -6,7 +6,7 @@ let content = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8') : '';
 const env = Object.fromEntries(content.split(/\r?\n/).filter(l => /^[A-Z_]+=/.test(l)).map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1)]; }));
 if (!env.MONGODB_URI) throw new Error('Renseigner MONGODB_URI avec la connexion MongoDB Atlas dans .env.');
 if (!env.MONGODB_DB_NAME) { env.MONGODB_DB_NAME = 'reservio_v2'; content += `\nMONGODB_DB_NAME=${env.MONGODB_DB_NAME}`; }
-for (const key of ['INTERNAL_API_TOKEN', 'KC_SERVICE_SECRET', 'KC_BOOTSTRAP_PASSWORD', 'RESERVIO_ADMIN_PASSWORD', 'GRAFANA_ADMIN_PASSWORD']) {
+for (const key of ['INTERNAL_API_TOKEN', 'KC_SERVICE_SECRET', 'KC_BOOTSTRAP_PASSWORD', 'RESERVIO_ADMIN_PASSWORD']) {
     if (!env[key]) { env[key] = randomBytes(24).toString('hex'); content += `\n${key}=${env[key]}`; }
 }
 if (!env.RESERVIO_ADMIN_EMAIL) { env.RESERVIO_ADMIN_EMAIL = 'admin@reservio.local'; content += `\nRESERVIO_ADMIN_EMAIL=${env.RESERVIO_ADMIN_EMAIL}`; }

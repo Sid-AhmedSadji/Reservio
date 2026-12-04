@@ -1,8 +1,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { decide } = require('../event/saga/state');
-const { Dependency } = require('../event/shared/resilience');
-const { message, validate } = require('../event/shared/messages');
+const { decide } = require('../services/reservations/saga/state');
+const { Dependency } = require('../shared/resilience');
+const { message, validate } = require('../shared/messages');
 const saga = state => ({ state, deadlineAt: new Date(Date.now() + 60000).toISOString() });
 test('saga: paiement puis confirmation partenaire obligatoires', () => {
     assert.equal(decide({ ...saga('WAIT_PAYMENT'), paymentRequested: true }).command, 'DebiterClient');

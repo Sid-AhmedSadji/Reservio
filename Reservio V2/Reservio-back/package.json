@@ -26,7 +26,7 @@
     "@opentelemetry/instrumentation-http": "^0.223.2",
     "@opentelemetry/instrumentation-kafkajs": "^0.32.0",
     "@opentelemetry/instrumentation-undici": "^0.33.0",
-    "@opentelemetry/sdk-node": "^0.223.2",
+    "@opentelemetry/sdk-node": "^0.301.2",
     "@temporalio/client": "^1.27.0",
     "@temporalio/worker": "^1.27.0",
     "@temporalio/workflow": "^1.27.0",

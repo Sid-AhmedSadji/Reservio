@@ -5,6 +5,7 @@ const mongo = require('../../shared/mongo');
 const { randomBytes } = require('node:crypto');
 
 const literal = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const publicOffer = offer => Object.fromEntries(['_id', 'titre', 'description', 'zone', 'adresse', 'imageVille', 'prix', 'partenaire', 'partenaireId', 'creneaux', 'revision', 'archive'].filter(key => Object.hasOwn(offer, key)).map(key => [key, offer[key]]));
 function searchFilter(q, zone) {
     if (typeof q !== 'string' || typeof zone !== 'string' || q.length > 200 || zone.length > 200) fail(400, 'Recherche invalide.');
     const filter = { archive: { $ne: true } };
@@ -27,8 +28,8 @@ async function main() {
         if (!offer) fail(404, 'Offre indisponible.');
         return offer;
     };
-    app.get('/API/V2/catalogue', async (req, res) => res.json(await offers.find(searchFilter(req.query.q || '', req.query.zone || '')).limit(500).toArray()));
-    app.get('/API/V2/catalogue/:id', async (req, res) => res.json(await getOffer(req.params.id)));
+    app.get('/API/V2/catalogue', async (req, res) => res.json((await offers.find(searchFilter(req.query.q || '', req.query.zone || '')).maxTimeMS(3000).limit(500).toArray()).map(publicOffer)));
+    app.get('/API/V2/catalogue/:id', async (req, res) => res.json(publicOffer(await getOffer(req.params.id))));
     app.get('/API/V2/catalogue/:id/planning', async (req, res) => {
         const offer = await getOffer(req.params.id);
         let occupied = [], degraded = false;
@@ -61,4 +62,4 @@ async function main() {
     const bus = await connectBus('catalogue', ['reservio.offers.events'], event => event.type === 'OffrePubliee' ? applyOffer(offers, event.payload.offer) : undefined);
     await listen(app, async () => { await bus.close(); await mongo.client.close(); });
 }
-module.exports = { main, searchFilter, applyOffer };
+module.exports = { main, searchFilter, applyOffer, publicOffer };

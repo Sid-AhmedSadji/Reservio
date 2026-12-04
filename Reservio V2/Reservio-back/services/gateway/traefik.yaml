@@ -2,7 +2,7 @@ entryPoints:
   web:
     address: ':8080'
     http:
-      middlewares: [localhost@file]
+      middlewares: [localhost@file, security@file, traffic@file]
   health:
     address: ':8082'
 providers:

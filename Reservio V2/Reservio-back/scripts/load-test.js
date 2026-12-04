@@ -3,8 +3,8 @@ const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const profile = process.argv[2] || 'smoke';
-if (!['smoke', 'demo', 'charge'].includes(profile)) {
-    console.error('Utilisation : npm run test:load -- smoke|demo|charge');
+if (!['smoke', 'demo', 'charge', 'presentation'].includes(profile)) {
+    console.error('Utilisation : npm run test:load -- smoke|demo|charge|presentation');
     process.exit(1);
 }
 const image = 'grafana/k6:1.8.3';
@@ -23,6 +23,7 @@ const metadata = { profile, startedAt: new Date().toISOString(), image, target: 
 fs.writeFileSync(path.join(output, 'execution.json'), JSON.stringify(metadata, null, 2));
 const log = fs.createWriteStream(path.join(output, 'console.log'));
 console.log(`Test ${profile} — résultats : ${output}`);
+if (profile === 'presentation') console.log('Présentation : 3 000 requêtes GET, 25 utilisateurs virtuels, aucune écriture. Durée habituelle : environ 1 minute (maximum 5 minutes).');
 const child = spawn('docker', args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
 for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { process.stdout.write(chunk); log.write(chunk); });
 process.once('SIGINT', () => spawnSync('docker', ['stop', '--time', '10', name], { stdio: 'ignore' }));

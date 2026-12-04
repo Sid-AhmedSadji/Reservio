@@ -47,6 +47,15 @@ async function main() {
         await call('usager', '/reservation/000000000000000000000000', 'PATCH', { status: 'annulee' }, 403);
         await call('usager', '/reservation/000000000000000000000000', 'DELETE', undefined, 403);
         await call('usager', '/catalogue', 'POST', { titre: 'interdit' }, 403);
+        await call('usager', '/paiement/000000000000000000000000', 'PATCH', { titre: 'interdit' }, 403);
+        await call('usager', '/paiement/000000000000000000000000', 'DELETE', undefined, 403);
+        await call('usager', '/paiement', 'POST', { reservationId: { $ne: null }, montant: 1 }, 400);
+        await call('usager', '/reservation', 'POST', { emailClient: { address: 'test@example.test' } }, 400);
+        await call('usager', '/reservation', 'POST', { emailClient: 'a@example.test,b@example.test' }, 400);
+        const [technical] = await admin('/users?username=service-account-reservio-admin&exact=true');
+        assert.ok(technical);
+        await call('admin', '/auth/comptes/' + technical.id, 'PATCH', { actif: false }, 403);
+        await call('admin', '/auth/comptes/' + technical.id, 'DELETE', undefined, 403);
         await call('admin', '/auth/partenaires');
         console.log('PASS JWT, roles, identity adapter');
         const partnerInput = { nom: 'Partenaire API', email: `${prefix}-api@example.test`, motDePasse: randomUUID() + 'Aa1!', role: 'partenaire' };

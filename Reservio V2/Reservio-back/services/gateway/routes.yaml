@@ -1,5 +1,18 @@
 http:
   middlewares:
+    security:
+      headers:
+        contentTypeNosniff: true
+        referrerPolicy: same-origin
+        customFrameOptionsValue: SAMEORIGIN
+        permissionsPolicy: 'camera=(), microphone=(), geolocation=()'
+    traffic:
+      rateLimit:
+        average: 200
+        burst: 400
+    site-security:
+      headers:
+        contentSecurityPolicy: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     localhost:
       redirectRegex:
         regex: '^http://127\.0\.0\.1:8080/(.*)'
@@ -40,6 +53,7 @@ http:
       rule: 'PathPrefix(`/`)'
       priority: 1
       service: frontend
+      middlewares: [site-security]
   services:
     identity:
       loadBalancer:

@@ -21,10 +21,11 @@ async function main() {
         // Existing realms are not overwritten by startup imports.
         kcadm('add-roles', '-r', 'reservio', '--uusername', 'service-account-reservio-admin',
             '--cclientid', 'realm-management', '--rolename', 'view-realm');
-        kcadm('update', 'realms/reservio', '-s', 'sslRequired=none');
+        kcadm('update', 'realms/reservio', '-s', 'sslRequired=none', '-s', 'bruteForceProtected=true', '-s', 'passwordPolicy=length(12)', '-s', 'accessTokenLifespan=60');
         const clients = JSON.parse(kcadm('get', 'clients', '-r', 'reservio', '-q', 'clientId=reservio-web'));
         if (clients.length !== 1) throw new Error('Client reservio-web introuvable.');
         kcadm('update', 'clients/' + clients[0].id, '-r', 'reservio',
+            '-s', 'directAccessGrantsEnabled=false', '-s', 'attributes."pkce.code.challenge.method"=S256',
             '-s', 'redirectUris=["http://localhost:8080/*"]', '-s', 'webOrigins=["http://localhost:8080"]',
             '-s', 'attributes."post.logout.redirect.uris"=http://localhost:8080/*');
         console.log('Keycloak configure pour http://localhost:8080 (comptes conserves).');

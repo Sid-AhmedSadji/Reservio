@@ -17,6 +17,8 @@ async function main() {
     app.use('/API/V2', authenticate);
     app.post('/API/V2/reservation', roles('partenaire', 'usager'), async (req, res) => {
         const body = req.body || {};
+        if (body.nom !== undefined && (typeof body.nom !== 'string' || body.nom.length > 200)) fail(400, 'Nom invalide.');
+        if (body.emailClient !== undefined && (typeof body.emailClient !== 'string' || body.emailClient.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(body.emailClient))) fail(400, 'Adresse e-mail invalide.');
         if (!/^[a-f0-9]{24}$/.test(body.catalogueId || '') || !/^[a-f0-9]{24}$/.test(body.creneauId || '')) fail(400, 'Offre et créneau valides obligatoires.');
         const offer = await call('partners', `/offers/${body.catalogueId}`);
         if (!offer || offer.archive) fail(400, 'Offre indisponible.');
@@ -54,6 +56,7 @@ async function main() {
         const saga = await store.get(null, 'saga', req.params.id); res.json({ ...saga, reservation: booking });
     });
     app.post('/API/V2/paiement', async (req, res) => {
+        if (typeof req.body?.reservationId !== 'string' || !/^[a-f0-9]{24}$/.test(req.body.reservationId)) fail(400, 'Identifiant de réservation invalide.');
         const saga = await store.transaction(async tx => {
             const saga = await store.get(tx, 'saga', req.body.reservationId, true);
             const b = await store.get(tx, 'reservation', req.body.reservationId, true);

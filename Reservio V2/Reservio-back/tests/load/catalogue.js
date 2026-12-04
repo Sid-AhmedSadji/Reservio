@@ -5,17 +5,19 @@ import { Trend } from 'k6/metrics';
 const base = __ENV.BASE_URL || 'http://gateway:8080';
 const profile = __ENV.PROFILE || 'smoke';
 const profiles = {
+    presentation: { scenarios: { catalogue: { executor: 'shared-iterations', vus: 25, iterations: 1000, maxDuration: '5m' } }, maxRedirects: 0 },
     smoke: { vus: 1, duration: '20s' },
     demo: { stages: [{ duration: '20s', target: 5 }, { duration: '30s', target: 10 }, { duration: '40s', target: 25 }, { duration: '20s', target: 25 }, { duration: '10s', target: 0 }] },
     charge: { stages: [{ duration: '30s', target: 10 }, { duration: '60s', target: 25 }, { duration: '60s', target: 50 }, { duration: '60s', target: 100 }, { duration: '60s', target: 100 }, { duration: '30s', target: 0 }] },
 };
-if (!profiles[profile]) throw new Error('Profil inconnu : smoke, demo ou charge.');
+if (!profiles[profile]) throw new Error('Profil inconnu : smoke, demo, charge ou presentation.');
 const apiDuration = new Trend('catalogue_duration', true);
 export const options = {
     ...profiles[profile],
     gracefulStop: '10s',
     summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],
     thresholds: {
+        ...(profile === 'presentation' ? { http_reqs: ['count==3000'] } : {}),
         http_req_failed: ['rate<0.01'],
         checks: ['rate>0.99'],
         catalogue_duration: ['p(95)<1500'],
@@ -29,6 +31,8 @@ function get(path, name) {
 }
 function json(response) { try { return response.json(); } catch { return null; } }
 export function setup() {
+    // Aucun appel de préparation : 1 000 parcours de 3 requêtes = 3 000.
+    if (profile === 'presentation') return { ids: [] };
     const response = http.get(base + '/API/V2/catalogue', { timeout: '10s', tags: { name: 'preparation' } });
     const offers = json(response);
     if (response.status !== 200 || !Array.isArray(offers)) throw new Error('Catalogue indisponible : lancer npm run docker:up.');

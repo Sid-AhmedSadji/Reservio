@@ -1,5 +1,33 @@
 # Tests de charge — présentation
 
+## Démonstration de 3 000 requêtes
+
+Avec Docker Desktop et l'application déjà démarrés, ouvrir un terminal dans `Reservio V2/Reservio-back` :
+
+```powershell
+npm run test:load:3000
+```
+
+25 utilisateurs virtuels se partagent 1 000 parcours. Chaque parcours envoie 3 requêtes GET : liste du catalogue, recherche par mot, filtre sur Paris. Cela représente **3 000 requêtes au total**, et non 3 000 utilisateurs simultanés. Il n'y a aucun appel de préparation, redirection suivie ou écriture dans la base. Les détails et plannings sont exclus de ce profil pour conserver le nombre exact, même si le catalogue est vide.
+
+Prévoir environ une minute avec une API réactive. Une pause d'une seconde sépare les parcours ; le test s'arrête au plus tard après cinq minutes, plus le délai de fin. S'il est interrompu ou dépasse ce délai, le total peut être inférieur : le seuil `http_reqs: count==3000` vérifie que toutes les requêtes ont été effectuées. Les erreurs HTTP et les réponses JSON sont aussi contrôlées.
+
+Pendant la présentation :
+
+1. Montrer le catalogue avec des offres représentatives.
+2. Lancer la commande et montrer sa progression dans le terminal.
+3. Dans un deuxième terminal, lancer `docker stats` pour observer CPU et mémoire.
+4. À la fin, ouvrir le rapport avec cette commande dans le premier terminal :
+
+```powershell
+$rapport = Get-ChildItem ./tests/load/results -Directory -Filter '*-presentation' | Sort-Object Name -Descending | Select-Object -First 1
+Start-Process -FilePath (Join-Path $rapport.FullName 'rapport.html')
+```
+
+Présenter le total de requêtes, le taux d'erreurs et le p95 (95 % des durées sont inférieures à cette valeur). Les graphiques du rapport sont disponibles après le test. `Ctrl+C` permet d'interrompre le test. Chaque lancement conserve ses propres résultats datés.
+
+## Autres profils
+
 Depuis `Reservio V2/Reservio-back`, avec Docker Desktop et le site démarrés :
 
 ```powershell

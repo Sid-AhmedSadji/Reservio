@@ -14,7 +14,8 @@
     "test:accounts": "node scripts/test-events.js --accounts-only",
     "test:load": "node scripts/load-test.js",
     "test:load:demo": "node scripts/load-test.js demo",
-    "test:load:charge": "node scripts/load-test.js charge"
+    "test:load:charge": "node scripts/load-test.js charge",
+    "test:load:3000": "node scripts/load-test.js presentation"
   },
   "keywords": [],
   "author": "",

@@ -60,7 +60,9 @@ async function main() {
         }
     });
     app.patch('/API/V2/auth/comptes/:id', roles('admin'), async (req, res) => {
-        const user = await admin(`/users/${encodeURIComponent(req.params.id)}`), current = await account(user);
+        const user = await admin(`/users/${encodeURIComponent(req.params.id)}`);
+        if (user.serviceAccountClientId || user.username?.startsWith('service-account-')) fail(403, 'Compte technique protégé.');
+        const current = await account(user);
         if (current.role === 'admin' || Object.hasOwn(req.body, 'role')) fail(403, 'Administrateur et rôle protégés.');
         if (typeof req.body.actif !== 'boolean') fail(400, 'Champ actif obligatoire.');
         await admin(`/users/${user.id}`, 'PUT', { enabled: req.body.actif });

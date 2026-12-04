@@ -18,6 +18,9 @@ async function main() {
     }
     if (!ready) throw new Error('Keycloak indisponible : relancer node scripts/configure-http.js apres son demarrage.');
     try {
+        // Existing realms are not overwritten by startup imports.
+        kcadm('add-roles', '-r', 'reservio', '--uusername', 'service-account-reservio-admin',
+            '--cclientid', 'realm-management', '--rolename', 'view-realm');
         kcadm('update', 'realms/reservio', '-s', 'sslRequired=none');
         const clients = JSON.parse(kcadm('get', 'clients', '-r', 'reservio', '-q', 'clientId=reservio-web'));
         if (clients.length !== 1) throw new Error('Client reservio-web introuvable.');

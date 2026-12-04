@@ -44,13 +44,20 @@ async function main() {
     app.post('/API/V2/auth/comptes', roles('admin'), async (req, res) => {
         const { nom, email, motDePasse, role } = req.body;
         if (typeof nom !== 'string' || !nom.trim() || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof motDePasse !== 'string' || motDePasse.length < 12 || !['admin', 'partenaire', 'usager'].includes(role)) fail(400, 'Nom, e-mail, mot de passe de 12 caractères et rôle obligatoires.');
-        await admin('/users', 'POST', { username: email.toLowerCase(), email: email.toLowerCase(), firstName: nom, enabled: false, emailVerified: true,
+        const roleData = await admin(`/roles/${role}`);
+        const [firstName, ...lastName] = nom.trim().split(/\s+/);
+        await admin('/users', 'POST', { username: email.toLowerCase(), email: email.toLowerCase(), firstName, lastName: lastName.join(' '), enabled: false, emailVerified: true,
             credentials: [{ type: 'password', value: motDePasse, temporary: false }] });
         const [created] = await admin(`/users?username=${encodeURIComponent(email.toLowerCase())}&exact=true`);
-        const roleData = await admin(`/roles/${role}`);
-        await admin(`/users/${created.id}/role-mappings/realm`, 'POST', [roleData]);
-        await admin(`/users/${created.id}`, 'PUT', { enabled: true });
-        res.status(201).json(await account({ ...created, enabled: true }));
+        try {
+            await admin(`/users/${created.id}/role-mappings/realm`, 'POST', [roleData]);
+            const result = await account({ ...created, enabled: true });
+            await admin(`/users/${created.id}`, 'PUT', { enabled: true });
+            res.status(201).json(result);
+        } catch (error) {
+            await admin(`/users/${created.id}`, 'DELETE').catch(cleanupError => console.error('Incomplete account cleanup failed:', created.id, cleanupError.status));
+            throw error;
+        }
     });
     app.patch('/API/V2/auth/comptes/:id', roles('admin'), async (req, res) => {
         const user = await admin(`/users/${encodeURIComponent(req.params.id)}`), current = await account(user);
@@ -59,6 +66,15 @@ async function main() {
         await admin(`/users/${user.id}`, 'PUT', { enabled: req.body.actif });
         if (!req.body.actif) await admin(`/users/${user.id}/logout`, 'POST');
         res.json({ ...current, actif: req.body.actif });
+    });
+    app.delete('/API/V2/auth/comptes/:id', roles('admin'), async (req, res) => {
+        const id = encodeURIComponent(req.params.id);
+        const user = await admin(`/users/${id}`);
+        if (user.serviceAccountClientId || user.username?.startsWith('service-account-')) fail(403, 'Compte technique protégé.');
+        const current = await account(user);
+        if (current.role === 'admin' || user.id === req.utilisateur._id) fail(403, 'Compte administrateur protégé.');
+        await admin(`/users/${id}`, 'DELETE');
+        res.status(204).end();
     });
     await listen(app);
 }

@@ -10,7 +10,11 @@
     "docker:up": "node scripts/setup-events.js && docker compose up --build -d && node scripts/configure-http.js",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
-    "test:events": "node scripts/test-events.js"
+    "test:events": "node scripts/test-events.js",
+    "test:accounts": "node scripts/test-events.js --accounts-only",
+    "test:load": "node scripts/load-test.js",
+    "test:load:demo": "node scripts/load-test.js demo",
+    "test:load:charge": "node scripts/load-test.js charge"
   },
   "keywords": [],
   "author": "",

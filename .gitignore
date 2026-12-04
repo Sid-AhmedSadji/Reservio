@@ -2,6 +2,7 @@
 node_modules/
 dist/
 coverage/
+Reservio V2/Reservio-back/tests/load/results/
 
 # Local configuration and secrets.
 .env

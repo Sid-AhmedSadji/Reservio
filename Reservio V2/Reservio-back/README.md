@@ -56,6 +56,10 @@ docker compose up -d --build --no-deps partners
 docker compose down
 npm test
 npm run test:integration
+npm run test:load
+npm run test:load:demo
 ```
+
+Les tests de charge consultent et recherchent le catalogue sans modifier les données. Le profil `demo` monte progressivement à 25 utilisateurs simultanés pendant deux minutes et produit un rapport HTML. Voir le [guide des tests de charge](tests/load/README.md).
 
 `docker compose down` conserve les données. Ne pas ajouter `-v` pour un simple arrêt. Les tests d'intégration ajoutent des données de test dans les bases Atlas V2 et suppriment leurs comptes temporaires.

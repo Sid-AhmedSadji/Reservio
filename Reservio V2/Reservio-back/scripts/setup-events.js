@@ -23,7 +23,7 @@ const realm = { realm: 'reservio', enabled: true, registrationAllowed: true, reg
     ],
     users: [
         { username: env.RESERVIO_ADMIN_EMAIL, email: env.RESERVIO_ADMIN_EMAIL, firstName: 'Administration', lastName: 'Reservio', enabled: true, emailVerified: true, realmRoles: ['admin'], credentials: [{ type: 'password', value: env.RESERVIO_ADMIN_PASSWORD, temporary: false }] },
-        { username: 'service-account-reservio-admin', serviceAccountClientId: 'reservio-admin', enabled: true, clientRoles: { 'realm-management': ['manage-users', 'view-users', 'query-users'] } },
+        { username: 'service-account-reservio-admin', serviceAccountClientId: 'reservio-admin', enabled: true, clientRoles: { 'realm-management': ['manage-users', 'view-users', 'query-users', 'view-realm'] } },
     ] };
 fs.writeFileSync('.generated/realm.json', JSON.stringify(realm, null, 2));
 console.log('Configuration locale créée. Identifiants dans .env (non affichés). Exécuter ensuite npm run docker:up.');

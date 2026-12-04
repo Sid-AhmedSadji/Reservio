@@ -1,0 +1,31 @@
+/* Palette vacances : feuillage, lagon et soleil. */
+:root{color:#173f32;background:#eef8ec;--forest:#096348;--lagoon:#087f72;--sun:#ffda74}
+body{background:radial-gradient(ellipse at 95% 0%,#fff0bb 0,transparent 38%),linear-gradient(145deg,#f1fae9,#e4f5ef)}
+.sidebar{background:linear-gradient(165deg,#07543e,#087356 65%,#0b6155);border-right:0;color:#fff}
+.brand-icon{background:#d7f6a0;color:#154d36}.brand-dot{color:var(--sun)}
+.workspace-motto{color:#f4ffd8;border-color:var(--sun);background:#ffffff0d;border-radius:0 12px 12px 0}
+.nav-label{color:#c0e8d5}.sidebar nav a{color:#e0f5e9;border-radius:12px}.sidebar nav a:hover{background:#ffffff18}
+.sidebar nav a.active{background:#d8f6a6;color:#164b34;box-shadow:0 4px 16px #023e3426}
+.sidebar .mobile-close{color:white}.tip{background:#fff0bb;color:#35532c;border-radius:16px}.tip p{color:#53633d}.tip svg{color:#6e8d42}
+.profile{border-color:#ffffff30}.profile small{color:#c0e8d5}.avatar{background:#daf2be;color:#285534}
+.topbar{background:#f8fff8eb;border-color:#cfe6d7}.breadcrumb,.context-line{color:#526f60}.breadcrumb strong{color:#23523e}
+.eyebrow{color:#15724e}.page-title p:last-child{color:#527260}.heading-dot{color:#11996a}
+.primary{background:var(--forest);border-radius:11px;box-shadow:0 4px 12px #09634825}.primary:hover{background:#034d36}
+.secondary{background:#f4fce9;border-color:#c5dfb9;color:#285735;border-radius:10px}.secondary:hover{background:#e2f5ca}
+.welcome{background:radial-gradient(circle at 87% 22%,#ffda74 0 52px,transparent 53px),linear-gradient(120deg,#075e46,#119176);border:0;color:#fff;border-radius:22px;box-shadow:0 12px 30px #09634818}
+.welcome-label{color:#e1f6b6}.welcome p{color:#e0f5ea}.welcome .white-button{background:#ffdf86;color:#324d24;border-radius:10px}
+.orbit,.orbit:after{border-color:#c1f1d74d}.floating-star{color:#ffe8a0}.floating-check{background:#096348;border-color:#c3eeb8}.ticket{color:#284633}.ticket-icon{background:#e0f2bb;color:#34662c}
+.panel,.stat,.offer{border-color:#cde4d3;border-radius:16px;box-shadow:0 5px 18px #19563608}
+.stat{border-top:4px solid #26986b;background:#fafff5}.stat:nth-child(2){border-top-color:#16a392;background:#effbf7}.stat:nth-child(3){border-top-color:#e4b33f;background:#fffbed}.stat:nth-child(4){border-top-color:#78a84b}
+.stat-top,.stat-top svg{color:#3f7155}.stat>strong{color:#15573e}.stat>small{color:#5d7564}
+th{background:#eaf6e6;color:#46644d;border-color:#dbeada}td{color:#526c5c}.cell-title{color:#244b37}
+.count,.quick-icon{background:#ddf0c4;color:#395f2e}.quick small,.muted,.description,.location{color:#5b7462}.main-footer{color:#587562}
+.offer-art{background:#bceac6}.abstract-shape{background:#58af7e;box-shadow:-65px 25px 0 #91d19f}
+.art-1{background:#c2eee1}.art-1 .abstract-shape{background:#48ac99;box-shadow:-65px 25px 0 #8ad1be}
+.art-2{background:#fff0b5}.art-2 .abstract-shape{background:#d6bb5d;box-shadow:-65px 25px 0 #e9d889}
+.art-3{background:#caeec1}.art-3 .abstract-shape{background:#6bac61;box-shadow:-65px 25px 0 #a2d494}
+.offer-art>span{background:#fff9e9f2;color:#24533b;border-radius:20px}.offer h3,.offer-bottom>strong{color:#17563c}
+.notice{background:#e3f3d4;border-color:#c6dfa9;color:#365b32}.search{background:#fff;border-color:#bcd8c5}.search input{background:transparent}
+input,select,textarea{border-color:#bfd8c6}.table-footer{color:#59755f;background:#f7fcf3}
+.badge.confirmee,.badge.accepte,.badge.envoye{background:#d5f1df;color:#23613e}.badge.en_attente{background:#fff0bb;color:#795710}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#15946a}.sidebar a:focus-visible,.sidebar button:focus-visible{outline-color:#ffdf86}

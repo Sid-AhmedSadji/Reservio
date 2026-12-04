@@ -1,0 +1,446 @@
+<mxfile host="app.diagrams.net" pages="4">
+  <diagram id="reservio-v2" name="Réservio V2 — Architecture">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1660" pageHeight="1450" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="docker" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;verticalAlign=top;spacingTop=14;fontSize=18;" value="" vertex="1">
+          <mxGeometry height="660" width="1200" x="40" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="external" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#493752;verticalAlign=top;spacingTop=14;fontSize=17;" value="&lt;b&gt;Services tiers&lt;/b&gt;" vertex="1">
+          <mxGeometry height="180" width="340" x="1310" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="api-group" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;verticalAlign=top;spacingTop=14;fontSize=16;" value="&lt;b&gt;/API/V2 — services Node.js séparés, un Dockerfile par service&lt;/b&gt;" vertex="1">
+          <mxGeometry height="190" width="1150" x="65" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontStyle=1;" value="Administration" vertex="1">
+          <mxGeometry height="65" width="250" x="235" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="partner" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontStyle=1;" value="Portail partenaire" vertex="1">
+          <mxGeometry height="65" width="250" x="525" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontStyle=1;" value="Espace usager" vertex="1">
+          <mxGeometry height="65" width="250" x="815" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;" value="&lt;b&gt;Application web&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;React · fichiers servis par Nginx&lt;br&gt;Un seul frontend pour les trois rôles&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="250" x="80" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="gateway" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;" value="&lt;b&gt;API GATEWAY — Traefik&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Routage en YAML · http://localhost:8080&lt;br&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="520" x="390" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="keycloak" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Keycloak&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Gestionnaire d&#39;utilisateur&amp;nbsp;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="230" x="970" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="identity" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Identité&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Comptes et rôles&lt;br&gt;Administration Keycloak&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="80" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogue" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Catalogue&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Recherche et planning&lt;br&gt;Projection des offres&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="270" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="partners" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Partenaires&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Offres et créneaux&lt;br&gt;Confirmation du séjour&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="460" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Réservations&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Réservation et annulation&lt;br&gt;Suivi durable dans Atlas&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="650" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="payments" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Paiements&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Débit / remboursement&lt;br&gt;Simulation, sans banque&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="840" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="SRsKDg35uBuVDRsQIZ0Y-4" edge="1" parent="1" source="notifications" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.009;exitY=0.597;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitPerimeter=0;" target="smtp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="notifications" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Notifications&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Historique et file d’envoi&lt;br&gt;E-mails si SMTP configuré&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="1030" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;" value="&lt;b&gt;KAFKA — commandes et événements&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Un broker local · publication et consommation asynchrones&lt;br&gt;Messages persistants : volume kafka-single&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="850" x="290" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=17;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;verticalAlign=top;spacingTop=14;" value="&lt;b&gt;Stockage des données&lt;/b&gt;" vertex="1">
+          <mxGeometry height="310" width="1210" x="30" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#bca65d;fontColor=#534720;" value="&lt;b&gt;MongoDB Atlas&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Cluster externe · connexion TLS&lt;br&gt;&lt;br&gt;5 bases :&lt;br&gt;reservio_v2_catalogue&lt;br&gt;reservio_v2_partners&lt;br&gt;reservio_v2_reservations&lt;br&gt;reservio_v2_payments&lt;br&gt;reservio_v2_notifications&lt;/span&gt;" vertex="1">
+          <mxGeometry height="230" width="1090" x="80" y="965" as="geometry" />
+        </mxCell>
+        <mxCell id="smtp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#9673a6;fontColor=#493752;" value="&lt;b&gt;Serveur SMTP&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Optionnel · actuellement désactivé&lt;br&gt;Aucun SMS ni paiement externe&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="290" x="1335" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-1" edge="1" parent="1" source="admin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="gateway" value="">
+          <mxGeometry relative="1" x="-0.4701" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-2" edge="1" parent="1" source="partner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="gateway" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-3" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="gateway" value="">
+          <mxGeometry relative="1" x="-0.4582" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-4" edge="1" parent="1" source="gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="frontend" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-5" edge="1" parent="1" source="gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="keycloak" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-6" edge="1" parent="1" source="gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.509;entryY=0.021;entryDx=0;entryDy=0;entryPerimeter=0;" target="api-group" value="Routage HTTP /API/V2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-8" edge="1" parent="1" source="kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;exitX=0.076;exitY=0.019;entryX=0.5;entryY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="catalogue" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-9" edge="1" parent="1" source="partners" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;exitX=0.5;exitY=1;entryX=0.3;entryY=0.024;entryDx=0;entryDy=0;entryPerimeter=0;" target="kafka" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-10" edge="1" parent="1" source="reservations" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;exitX=0.5;exitY=1;entryX=0.524;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="kafka" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-11" edge="1" parent="1" source="payments" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;exitX=0.5;exitY=1;entryX=0.746;entryY=0.006;entryDx=0;entryDy=0;entryPerimeter=0;" target="kafka" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-12" edge="1" parent="1" source="kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;exitX=0.97;exitY=-0.008;entryX=0.5;entryY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="notifications" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="SRsKDg35uBuVDRsQIZ0Y-6" edge="1" parent="1" source="api-group" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.962;exitY=1.002;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.943;entryY=-0.007;entryDx=0;entryDy=0;entryPerimeter=0;" target="storage">
+          <mxGeometry relative="1" x="-0.0839" as="geometry">
+            <mxPoint x="1160" y="940" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="reservio-v2-flows" name="Réservio V2 — Flux et données">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1210" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;RÉSERVIO V2 — Flux et données par service&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=15;fontColor=#493522;fontSize=25;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1400" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="intro" value="Chaque service vérifie les JWT Keycloak et ses autorisations. Les appels HTTP internes utilisent un jeton interne.&lt;br&gt;Les blocs Kafka ci-dessous représentent le même broker ; chaque ligne précise les commandes ou événements du service." style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#cccccc;fontColor=#555555;fontSize=13;align=left;spacingLeft=18;" vertex="1" parent="1">
+          <mxGeometry x="40" y="85" width="1420" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="head-events" value="&lt;b&gt;Échanges / Kafka&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=15;fontColor=#493522;" vertex="1" parent="1">
+          <mxGeometry x="60" y="175" width="400" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="head-services" value="&lt;b&gt;Services API&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=15;fontColor=#493522;" vertex="1" parent="1">
+          <mxGeometry x="540" y="175" width="240" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="head-data" value="&lt;b&gt;Stockage&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=15;fontColor=#493522;" vertex="1" parent="1">
+          <mxGeometry x="890" y="175" width="550" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="identity-events" value="Requêtes de comptes via la gateway" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="230" width="400" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="identity" value="&lt;b&gt;Identité&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Comptes, session, rôles&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" vertex="1" parent="1">
+          <mxGeometry x="540" y="230" width="240" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="identity-db" value="Keycloak → H2&lt;br&gt;Volume local keycloak · pas de copie des mots de passe" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" vertex="1" parent="1">
+          <mxGeometry x="890" y="230" width="550" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-1" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="identity-events" target="identity">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-2" value="API admin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="identity" target="identity-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogue-events" value="Reçoit : OffrePubliee" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="360" width="400" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogue" value="&lt;b&gt;Catalogue&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Recherche et planning&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" vertex="1" parent="1">
+          <mxGeometry x="540" y="360" width="240" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogue-db" value="MongoDB Atlas · reservio_v2_catalogue&lt;br&gt;Offres projetées et recherches enregistrées" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" vertex="1" parent="1">
+          <mxGeometry x="890" y="360" width="550" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-3" value="Kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;" edge="1" parent="1" source="catalogue-events" target="catalogue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-4" value="TLS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="catalogue" target="catalogue-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="partners-events" value="Publie : OffrePubliee et résultats des séjours&lt;br&gt;Reçoit : ConfirmerSejour / AnnulerSejour" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="490" width="400" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="partners" value="&lt;b&gt;Partenaires&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Offres, créneaux, séjours&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" vertex="1" parent="1">
+          <mxGeometry x="540" y="490" width="240" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="partners-db" value="MongoDB Atlas · reservio_v2_partners&lt;br&gt;Offres, confirmations et événements à publier" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" vertex="1" parent="1">
+          <mxGeometry x="890" y="490" width="550" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-5" value="Kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;" edge="1" parent="1" source="partners-events" target="partners">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-6" value="TLS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="partners" target="partners-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations-events" value="Publie : commandes de débit / remboursement / séjour&lt;br&gt;Reçoit : résultats des paiements et séjours" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="620" width="400" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations" value="&lt;b&gt;Réservations&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Réservation et suivi durable&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" vertex="1" parent="1">
+          <mxGeometry x="540" y="620" width="240" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations-db" value="MongoDB Atlas · reservio_v2_reservations&lt;br&gt;Réservations, créneaux occupés, suivi, inbox / outbox" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" vertex="1" parent="1">
+          <mxGeometry x="890" y="620" width="550" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-7" value="Kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;" edge="1" parent="1" source="reservations-events" target="reservations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-8" value="TLS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="reservations" target="reservations-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="payments-events" value="Reçoit : DebiterClient / RembourserClient&lt;br&gt;Publie : paiement accepté, refusé ou remboursé" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="750" width="400" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="payments" value="&lt;b&gt;Paiements&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Simulation du paiement&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" vertex="1" parent="1">
+          <mxGeometry x="540" y="750" width="240" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="payments-db" value="MongoDB Atlas · reservio_v2_payments&lt;br&gt;Paiements, déduplication et événements à publier" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" vertex="1" parent="1">
+          <mxGeometry x="890" y="750" width="550" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-9" value="Kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;" edge="1" parent="1" source="payments-events" target="payments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-10" value="TLS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="payments" target="payments-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="notifications-events" value="Reçoit : ReservationConfirmee / ReservationAnnulee" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="880" width="400" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="notifications" value="&lt;b&gt;Notifications&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;File d’envoi et historique&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" vertex="1" parent="1">
+          <mxGeometry x="540" y="880" width="240" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="notifications-db" value="MongoDB Atlas · reservio_v2_notifications&lt;br&gt;Notifications · envoi SMTP uniquement si configuré" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" vertex="1" parent="1">
+          <mxGeometry x="890" y="880" width="550" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-11" value="Kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;" edge="1" parent="1" source="notifications-events" target="notifications">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-12" value="TLS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="notifications" target="notifications-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="http" value="&lt;b&gt;Appels HTTP entre services&lt;/b&gt;&lt;br&gt;Catalogue → Réservations : créneaux occupés.&lt;br&gt;Réservations → Partenaires : offre et créneau ; Réservations → Identité : compte usager.&lt;br&gt;Identité → Keycloak : administration des comptes. Tous les services → Keycloak : clés de vérification des JWT." style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#cccccc;fontColor=#555555;fontSize=13;align=left;spacingLeft=18;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1030" width="1380" height="125" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Réservio V2 — Architecture" id="P_Yy82EPm1jyLs2lkoBJ">
+    <mxGraphModel dx="2865" dy="1218" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1660" pageHeight="1450" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="docker" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;verticalAlign=top;spacingTop=14;fontSize=18;" value="" vertex="1">
+          <mxGeometry height="660" width="1200" x="40" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="external" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#493752;verticalAlign=top;spacingTop=14;fontSize=17;" value="&lt;b&gt;Services tiers&lt;/b&gt;" vertex="1">
+          <mxGeometry height="180" width="340" x="1310" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="api-group" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;verticalAlign=top;spacingTop=14;fontSize=16;" value="&lt;b&gt;/API/V2 — services Node.js séparés, un Dockerfile par service&lt;/b&gt;" vertex="1">
+          <mxGeometry height="190" width="1150" x="65" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontStyle=1;" value="Administration" vertex="1">
+          <mxGeometry height="65" width="250" x="235" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="partner" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontStyle=1;" value="Portail partenaire" vertex="1">
+          <mxGeometry height="65" width="250" x="525" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontStyle=1;" value="Espace usager" vertex="1">
+          <mxGeometry height="65" width="250" x="815" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;" value="&lt;b&gt;Application web&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;React · fichiers servis par Nginx&lt;br&gt;Un seul frontend pour les trois rôles&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="250" x="80" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="gateway" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;" value="&lt;b&gt;API GATEWAY — Traefik&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Routage en YAML · http://localhost:8080&lt;br&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="520" x="390" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="keycloak" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Keycloak&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Gestionnaire d&#39;utilisateur&amp;nbsp;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="230" x="970" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="identity" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Identité&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Comptes et rôles&lt;br&gt;Administration Keycloak&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="80" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogue" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Catalogue&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Recherche et planning&lt;br&gt;Projection des offres&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="270" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="partners" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Partenaires&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Offres et créneaux&lt;br&gt;Confirmation du séjour&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="460" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Réservations&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Réservation et annulation&lt;br&gt;Suivi durable dans Atlas&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="650" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="payments" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Paiements&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Débit / remboursement&lt;br&gt;Simulation, sans banque&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="840" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="SRsKDg35uBuVDRsQIZ0Y-4" edge="1" parent="1" source="notifications" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.009;exitY=0.597;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitPerimeter=0;" target="smtp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="notifications" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Notifications&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Historique et file d’envoi&lt;br&gt;E-mails si SMTP configuré&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="170" x="1030" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;" value="&lt;b&gt;KAFKA — commandes et événements&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Un broker local · publication et consommation asynchrones&lt;br&gt;Messages persistants : volume kafka-single&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="850" x="290" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=17;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;verticalAlign=top;spacingTop=14;" value="&lt;b&gt;Stockage des données&lt;/b&gt;" vertex="1">
+          <mxGeometry height="310" width="1210" x="30" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="atlas" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#bca65d;fontColor=#534720;" value="&lt;b&gt;MongoDB Atlas&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Cluster externe · connexion TLS&lt;br&gt;&lt;br&gt;5 bases :&lt;br&gt;reservio_v2_catalogue&lt;br&gt;reservio_v2_partners&lt;br&gt;reservio_v2_reservations&lt;br&gt;reservio_v2_payments&lt;br&gt;reservio_v2_notifications&lt;/span&gt;" vertex="1">
+          <mxGeometry height="230" width="1090" x="80" y="965" as="geometry" />
+        </mxCell>
+        <mxCell id="smtp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#9673a6;fontColor=#493752;" value="&lt;b&gt;Serveur SMTP&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Optionnel · actuellement désactivé&lt;br&gt;Aucun SMS ni paiement externe&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="290" x="1335" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-1" edge="1" parent="1" source="admin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="gateway" value="">
+          <mxGeometry relative="1" x="-0.4701" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-2" edge="1" parent="1" source="partner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="gateway" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-3" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="gateway" value="">
+          <mxGeometry relative="1" x="-0.4582" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-4" edge="1" parent="1" source="gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="frontend" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-5" edge="1" parent="1" source="gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="keycloak" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-6" edge="1" parent="1" source="gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.509;entryY=0.021;entryDx=0;entryDy=0;entryPerimeter=0;" target="api-group" value="Routage HTTP /API/V2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-8" edge="1" parent="1" source="kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;exitX=0.076;exitY=0.019;entryX=0.5;entryY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="catalogue" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-9" edge="1" parent="1" source="partners" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;exitX=0.5;exitY=1;entryX=0.3;entryY=0.024;entryDx=0;entryDy=0;entryPerimeter=0;" target="kafka" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-10" edge="1" parent="1" source="reservations" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;exitX=0.5;exitY=1;entryX=0.524;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="kafka" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-11" edge="1" parent="1" source="payments" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;exitX=0.5;exitY=1;entryX=0.746;entryY=0.006;entryDx=0;entryDy=0;entryPerimeter=0;" target="kafka" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-12" edge="1" parent="1" source="kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;dashed=1;strokeColor=#d79b00;exitX=0.97;exitY=-0.008;entryX=0.5;entryY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="notifications" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="SRsKDg35uBuVDRsQIZ0Y-6" edge="1" parent="1" source="api-group" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.962;exitY=1.002;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.943;entryY=-0.007;entryDx=0;entryDy=0;entryPerimeter=0;" target="storage">
+          <mxGeometry relative="1" x="-0.0839" as="geometry">
+            <mxPoint x="1160" y="940" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Réservio V2 — Flux et données" id="XIVBIt0XZc9gpzhxxdzr">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1500" pageHeight="1210" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=15;fontColor=#493522;fontSize=25;" value="&lt;b&gt;RÉSERVIO V2 — Flux et données par service&lt;/b&gt;" vertex="1">
+          <mxGeometry height="45" width="1400" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="intro" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#cccccc;fontColor=#555555;fontSize=13;align=left;spacingLeft=18;" value="Chaque service vérifie les JWT Keycloak et ses autorisations. Les appels HTTP internes utilisent un jeton interne.&lt;br&gt;Les blocs Kafka ci-dessous représentent le même broker ; chaque ligne précise les commandes ou événements du service." vertex="1">
+          <mxGeometry height="75" width="1420" x="40" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="head-events" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=15;fontColor=#493522;" value="&lt;b&gt;Échanges / Kafka&lt;/b&gt;" vertex="1">
+          <mxGeometry height="35" width="400" x="60" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="head-services" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=15;fontColor=#493522;" value="&lt;b&gt;Services API&lt;/b&gt;" vertex="1">
+          <mxGeometry height="35" width="240" x="540" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="head-data" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=15;fontColor=#493522;" value="&lt;b&gt;Stockage&lt;/b&gt;" vertex="1">
+          <mxGeometry height="35" width="550" x="890" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="identity-events" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#dae5f7;strokeColor=#829ac0;fontColor=#273c58;fontSize=13;" value="Requêtes de comptes via la gateway" vertex="1">
+          <mxGeometry height="85" width="400" x="60" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="identity" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Identité&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Comptes, session, rôles&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="240" x="540" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="identity-db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="Keycloak → H2&lt;br&gt;Volume local keycloak · pas de copie des mots de passe" vertex="1">
+          <mxGeometry height="85" width="550" x="890" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-1" edge="1" parent="1" source="identity-events" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="identity" value="HTTP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-2" edge="1" parent="1" source="identity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="identity-db" value="API admin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogue-events" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" value="Reçoit : OffrePubliee" vertex="1">
+          <mxGeometry height="85" width="400" x="60" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogue" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Catalogue&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Recherche et planning&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="240" x="540" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="catalogue-db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" value="MongoDB Atlas · reservio_v2_catalogue&lt;br&gt;Offres projetées et recherches enregistrées" vertex="1">
+          <mxGeometry height="85" width="550" x="890" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-3" edge="1" parent="1" source="catalogue-events" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;" target="catalogue" value="Kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-4" edge="1" parent="1" source="catalogue" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="catalogue-db" value="TLS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="partners-events" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" value="Publie : OffrePubliee et résultats des séjours&lt;br&gt;Reçoit : ConfirmerSejour / AnnulerSejour" vertex="1">
+          <mxGeometry height="85" width="400" x="60" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="partners" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Partenaires&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Offres, créneaux, séjours&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="240" x="540" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="partners-db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" value="MongoDB Atlas · reservio_v2_partners&lt;br&gt;Offres, confirmations et événements à publier" vertex="1">
+          <mxGeometry height="85" width="550" x="890" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-5" edge="1" parent="1" source="partners-events" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;" target="partners" value="Kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-6" edge="1" parent="1" source="partners" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="partners-db" value="TLS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations-events" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" value="Publie : commandes de débit / remboursement / séjour&lt;br&gt;Reçoit : résultats des paiements et séjours" vertex="1">
+          <mxGeometry height="85" width="400" x="60" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Réservations&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Réservation et suivi durable&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="240" x="540" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="reservations-db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" value="MongoDB Atlas · reservio_v2_reservations&lt;br&gt;Réservations, créneaux occupés, suivi, inbox / outbox" vertex="1">
+          <mxGeometry height="85" width="550" x="890" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-7" edge="1" parent="1" source="reservations-events" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;" target="reservations" value="Kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-8" edge="1" parent="1" source="reservations" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="reservations-db" value="TLS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="payments-events" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" value="Reçoit : DebiterClient / RembourserClient&lt;br&gt;Publie : paiement accepté, refusé ou remboursé" vertex="1">
+          <mxGeometry height="85" width="400" x="60" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="payments" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Paiements&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Simulation du paiement&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="240" x="540" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="payments-db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" value="MongoDB Atlas · reservio_v2_payments&lt;br&gt;Paiements, déduplication et événements à publier" vertex="1">
+          <mxGeometry height="85" width="550" x="890" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-9" edge="1" parent="1" source="payments-events" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;startArrow=block;startFill=1;" target="payments" value="Kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-10" edge="1" parent="1" source="payments" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="payments-db" value="TLS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="notifications-events" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#493522;fontSize=13;" value="Reçoit : ReservationConfirmee / ReservationAnnulee" vertex="1">
+          <mxGeometry height="85" width="400" x="60" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="notifications" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff9f1;strokeColor=#d4ad79;fontColor=#45311c;" value="&lt;b&gt;Notifications&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;File d’envoi et historique&lt;/span&gt;" vertex="1">
+          <mxGeometry height="85" width="240" x="540" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="notifications-db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#534720;" value="MongoDB Atlas · reservio_v2_notifications&lt;br&gt;Notifications · envoi SMTP uniquement si configuré" vertex="1">
+          <mxGeometry height="85" width="550" x="890" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-11" edge="1" parent="1" source="notifications-events" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#d79b00;" target="notifications" value="Kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-12" edge="1" parent="1" source="notifications" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#666666;fontSize=12;fontColor=#493522;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="notifications-db" value="TLS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="http" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontSize=14;fillColor=#ffffff;strokeColor=#cccccc;fontColor=#555555;fontSize=13;align=left;spacingLeft=18;" value="&lt;b&gt;Appels HTTP entre services&lt;/b&gt;&lt;br&gt;Catalogue → Réservations : créneaux occupés.&lt;br&gt;Réservations → Partenaires : offre et créneau ; Réservations → Identité : compte usager.&lt;br&gt;Identité → Keycloak : administration des comptes. Tous les services → Keycloak : clés de vérification des JWT." vertex="1">
+          <mxGeometry height="125" width="1380" x="60" y="1030" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

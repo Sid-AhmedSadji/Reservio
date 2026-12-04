@@ -11,6 +11,16 @@ Les fichiers à connaître sont :
 - `../Reservio-front/Dockerfile` : compilation React, puis distribution des fichiers avec Nginx.
 - Le profil `monitoring` du même `compose.yaml` ajoute la supervision et l’accès local à Grafana.
 
+Le dossier `docker/` contient seulement les réglages des outils externes. Le code de l’application est dans `event/`. Le routage du site est défini une seule fois dans `../Reservio-front/nginx.conf`, intégré à l’image frontend.
+
+| Fichier dans `docker/` | Utilité |
+| --- | --- |
+| `waf-proxy.conf.template` | Transmettre les requêtes du pare-feu web au frontend |
+| `waf-oidc.conf` | Autoriser les redirections de connexion Keycloak sur localhost |
+| `prometheus.yaml` | Collecter les mesures des services, avec le profil `monitoring` |
+| `grafana-datasources.yaml` | Connecter Grafana à Prometheus, avec le profil `monitoring` |
+| `otel-collector.yaml` | Collecter les traces des requêtes, avec le profil `monitoring` |
+
 L’ancienne pile Docker a été retirée. Il n’y a plus de script de génération du Compose.
 
 Les quatre services métier utilisent le même cluster MongoDB Atlas via `MONGODB_URI` dans `.env`. `MONGODB_DB_NAME=reservio_v2` sert de préfixe : `reservio_v2_partners`, `reservio_v2_reservations`, `reservio_v2_payments` et `reservio_v2_notifications`. La base `reservio` de la V1 reste indépendante. Aucun serveur MongoDB local ni mot de passe `DB_PASSWORD` n'est nécessaire.

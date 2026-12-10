@@ -26,7 +26,7 @@
     "jose": "^6.2.19",
     "kafkajs": "^2.2.4",
     "mongodb": "^7.9.1",
-    "nodemailer": "^10.6.3"
+    "nodemailer": "^10.6.4"
   },
   "engines": {
     "node": ">=22.14.0"
